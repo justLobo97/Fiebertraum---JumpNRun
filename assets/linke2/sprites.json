@@ -1,0 +1,26 @@
+{
+  "frameWidth": 288,
+  "frameHeight": 320,
+  "animations": {
+    "idle": {
+      "frames": 4,
+      "sheet": "idle_sheet.png",
+      "fps": 5
+    },
+    "run": {
+      "frames": 4,
+      "sheet": "run_sheet.png",
+      "fps": 8
+    },
+    "hurt": {
+      "frames": 1,
+      "sheet": "hurt_sheet.png",
+      "fps": 5
+    },
+    "ko": {
+      "frames": 6,
+      "sheet": "ko_sheet.png",
+      "fps": 5
+    }
+  }
+}

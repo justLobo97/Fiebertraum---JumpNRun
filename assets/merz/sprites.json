@@ -1,0 +1,45 @@
+{
+  "frameWidth": 320,
+  "frameHeight": 320,
+  "animations": {
+    "idle": {
+      "frames": 4,
+      "sheet": "idle_sheet.png",
+      "frameFiles": [
+        "idle/idle_00.png",
+        "idle/idle_01.png",
+        "idle/idle_02.png",
+        "idle/idle_03.png"
+      ]
+    },
+    "run": {
+      "frames": 4,
+      "sheet": "run_sheet.png",
+      "frameFiles": [
+        "run/run_00.png",
+        "run/run_01.png",
+        "run/run_02.png",
+        "run/run_03.png"
+      ]
+    },
+    "ko": {
+      "frames": 6,
+      "sheet": "ko_sheet.png",
+      "frameFiles": [
+        "ko/ko_00.png",
+        "ko/ko_01.png",
+        "ko/ko_02.png",
+        "ko/ko_03.png",
+        "ko/ko_04.png",
+        "ko/ko_05.png"
+      ]
+    },
+    "hurt": {
+      "frames": 1,
+      "sheet": "hurt_sheet.png",
+      "frameFiles": [
+        "hurt/hurt_00.png"
+      ]
+    }
+  }
+}

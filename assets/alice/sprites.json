@@ -1,0 +1,32 @@
+{
+  "idle": {
+    "frames": 4,
+    "frameWidth": 224,
+    "frameHeight": 256
+  },
+  "run": {
+    "frames": 8,
+    "frameWidth": 224,
+    "frameHeight": 256
+  },
+  "jump": {
+    "frames": 6,
+    "frameWidth": 224,
+    "frameHeight": 256
+  },
+  "throw": {
+    "frames": 5,
+    "frameWidth": 224,
+    "frameHeight": 256
+  },
+  "hurt": {
+    "frames": 5,
+    "frameWidth": 224,
+    "frameHeight": 256
+  },
+  "ko": {
+    "frames": 6,
+    "frameWidth": 224,
+    "frameHeight": 256
+  }
+}

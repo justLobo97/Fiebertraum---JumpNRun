@@ -1,0 +1,10 @@
+{
+  "frameWidth": 288,
+  "frameHeight": 320,
+  "animations": {
+    "idle": 4,
+    "hurt": 1,
+    "run": 4,
+    "ko": 6
+  }
+}

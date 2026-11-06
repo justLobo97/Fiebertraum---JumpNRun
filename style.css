@@ -1,0 +1,190 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Roboto+Condensed:wght@400;600;700&display=swap');
+
+/* Grundeinstellungen */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    padding: 40px 20px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #777b7d;
+    background-image:
+        radial-gradient(#55595b 1px, transparent 1px),
+        linear-gradient(135deg, #898d8f, #55595b);
+    background-size: 12px 12px, cover;
+
+    font-family: 'Roboto Condensed', sans-serif;
+    color: #171717;
+}
+
+/* Hauptcontainer */
+
+.game-container {
+    width: max-content;
+    padding: 25px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    background: #c1c0b9;
+    border: 5px solid #171717;
+    border-radius: 6px;
+
+    box-shadow: 12px 12px 0 #242424;
+}
+
+/* Header */
+
+.game-header {
+    width: 960px;
+    margin-bottom: 40px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Titelkasten */
+
+.game-heading {
+    width: 100%;
+    padding: 18px 25px;
+
+    background: #b83232;
+    border: 5px solid #171717;
+    border-radius: 4px;
+
+    text-align: center;
+
+    transform: rotate(-1deg);
+    box-shadow: 7px 7px 0 #171717;
+}
+
+/* Spieltitel */
+
+.game-title {
+    margin: 0;
+
+    font-family: 'Bangers', cursive;
+    font-size: 68px;
+    font-weight: 400;
+    letter-spacing: 6px;
+    line-height: 1;
+
+    color: #f5f1e8;
+    -webkit-text-stroke: 2px #171717;
+    text-shadow: 5px 5px 0 #171717;
+}
+
+/* Untertitel */
+
+.game-subtitle {
+    margin: 10px 0 0;
+
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: #f5f1e8;
+}
+
+/* Altes Icon */
+
+.game-icon {
+    display: none;
+}
+
+/* Canvas-Rahmen */
+
+.canvas-wrapper {
+    width: max-content;
+    margin: 0 auto;
+
+    background: #171717;
+    border: 5px solid #171717;
+    border-radius: 4px;
+
+    box-shadow: 7px 7px 0 #171717;
+}
+
+/* Canvas: Originalgröße aus HTML */
+
+#game {
+    display: block;
+}
+
+/* Footer */
+
+.game-footer {
+    width: 960px;
+    margin-top: 30px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Steuerung */
+
+.controls {
+    padding: 10px 18px;
+
+    background: #f5f1e8;
+    border: 4px solid #171717;
+    border-radius: 4px;
+
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    box-shadow: 5px 5px 0 #171717;
+    transform: rotate(-1deg);
+}
+
+/* Level-Anzeige */
+
+.level-info {
+    padding: 10px 18px;
+
+    background: #b83232;
+    color: #ffffff;
+
+    border: 4px solid #171717;
+    border-radius: 4px;
+
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    box-shadow: 5px 5px 0 #171717;
+    transform: rotate(2deg);
+}
+
+/* Kleinere Bildschirme */
+
+@media (max-width: 1050px) {
+
+    body {
+        justify-content: flex-start;
+        overflow-x: auto;
+    }
+
+    .game-container {
+        flex-shrink: 0;
+    }
+}

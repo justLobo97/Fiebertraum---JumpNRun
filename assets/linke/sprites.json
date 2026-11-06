@@ -1,0 +1,29 @@
+{
+  "frameWidth": 288,
+  "frameHeight": 320,
+  "animations": {
+    "idle": [
+      "idle/idle_00.png",
+      "idle/idle_01.png",
+      "idle/idle_02.png",
+      "idle/idle_03.png"
+    ],
+    "run": [
+      "run/run_00.png",
+      "run/run_01.png",
+      "run/run_02.png",
+      "run/run_03.png"
+    ],
+    "hurt": [
+      "hurt/hurt_00.png"
+    ],
+    "ko": [
+      "ko/ko_00.png",
+      "ko/ko_01.png",
+      "ko/ko_02.png",
+      "ko/ko_03.png",
+      "ko/ko_04.png",
+      "ko/ko_05.png"
+    ]
+  }
+}
