@@ -19,14 +19,15 @@ class Character extends MovableObject {
     animate() {
 
         setInterval(() => {
-            if (this.world.keyboard.RIGHT) {
+            if (this.world.keyboard.RIGHT && this.x < this.world.level_end_x - this.width) {
                 this.x += this.speed;
                 this.otherDirection = false;
             }
-            if (this.world.keyboard.LEFT) {
+            if (this.world.keyboard.LEFT && this.x > 0) {
                 this.x -= this.speed;
                 this.otherDirection = true;
             }
+            this.updateCamera();
         }, 1000 / 60);
 
 
@@ -41,6 +42,21 @@ class Character extends MovableObject {
         }, 50)
     }
 
+
+    updateCamera() {
+        let screenX = this.x + this.world.camera_x;
+
+        let rightBorder = this.world.canvas.width - this.width;
+        let leftBorder = 0;
+
+        if (screenX > rightBorder) {
+            this.world.camera_x = rightBorder - this.x;
+        }
+
+        if (screenX < leftBorder) {
+            this.world.camera_x = leftBorder - this.x;
+        }
+    }
 
     jump() {
 

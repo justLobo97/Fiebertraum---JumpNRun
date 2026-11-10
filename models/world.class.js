@@ -12,8 +12,9 @@ class World {
     backgroundObjects = [];
     ctx;
     canvas;
-    camera_x = -100;
+    camera_x = 0;
     keyboard;
+    level_end_x = 0;
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -33,16 +34,13 @@ class World {
     draw() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-        this.ctx.translate(this.camera_x);
-
-        this.ctx.save();
+        this.ctx.translate(this.camera_x, 0);
 
         this.addObjectsToMap(this.backgroundObjects);
-
-        this.addObjectsToMap(this.enemies);
         this.addTopMap(this.character);
+        this.addObjectsToMap(this.enemies);
 
-        this.ctx.restore();
+        this.ctx.translate(-this.camera_x, 0);
 
         let self = this;
 
@@ -67,7 +65,7 @@ class World {
 
         this.ctx.drawImage(mo.img, mo.x, mo.y, mo.width, mo.height);
 
-        if(mo.otherDirection){
+        if (mo.otherDirection) {
             mo.x = mo.x * -1;
             this.ctx.restore();
         }
@@ -89,7 +87,7 @@ class World {
             let background = new BackgroundObject(path, x);
 
             background.img.onload = () => {
-                background.width = background.img.naturalWidth *
+                background.width = background.img.naturalWidth - 0 *
                     (background.height / background.img.naturalHeight);
 
                 this.positionBackgrounds();
@@ -106,5 +104,7 @@ class World {
             background.x = x;
             x += background.width;
         });
+
+        this.level_end_x = x;
     }
 }
