@@ -1,25 +1,24 @@
-class Linke2 extends MovableObject{
-    
+class Linke2 extends MovableObject {
+
     IMAGES_WALKING = [
-        "./assets/linke2/run/run_01.png",
-        "./assets/linke2/run/run_02.png",
-        "./assets/linke2/run/run_03.png"
+        "./assets/linke2/idle/idle_00.png",
+        "./assets/linke2/idle/idle_01.png",
+        "./assets/linke2/idle/idle_02.png",
+        "./assets/linke2/idle/idle_03.png"
     ];
 
     constructor() {
         super().loadImage("./assets/linke2/idle/idle_00.png");
         this.loadImages(this.IMAGES_WALKING);
-        
-        this.x = 200 + Math.random() * 500;
+
+        this.x = 1000 //+ Math.random() * 500;
         this.animate();
     }
 
-        animate() {
+    animate() {
         setInterval(() => {
-            let i = this.currentImage % this.IMAGES_WALKING.length;
-            let path = this.IMAGES_WALKING[i];
-            this.img = this.imageCache[path];
-            this.currentImage++;
+            this.playAnimation(this.IMAGES_WALKING);
+            this.otherDirection = true;
         }, 200);
     }
 }

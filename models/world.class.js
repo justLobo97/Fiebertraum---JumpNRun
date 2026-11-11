@@ -15,6 +15,7 @@ class World {
     camera_x = 0;
     keyboard;
     level_end_x = 0;
+    backgroundMusic = new Audio("./assets/audio/beat.wav");
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -24,10 +25,18 @@ class World {
         this.loadBackgrounds();
         this.draw();
         this.setWorld();
+
+        this.playBackgroundMusic();
     }
 
     setWorld() {
         this.character.world = this;
+    }
+
+    playBackgroundMusic() {
+        this.backgroundMusic.loop = true;
+        this.backgroundMusic.volume = 0.3;
+        this.backgroundMusic.play();
     }
 
 
