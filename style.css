@@ -1,7 +1,10 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Roboto+Condensed:wght@400;600;700&display=swap');
 
-/* Grundeinstellungen */
+
+/* ========================================
+   1. GRUNDEINSTELLUNGEN
+======================================== */
 
 * {
     box-sizing: border-box;
@@ -32,7 +35,10 @@ body {
     color: #171717;
 }
 
-/* Hauptcontainer */
+
+/* ========================================
+   2. HAUPTCONTAINER
+======================================== */
 
 .game-container {
     width: max-content;
@@ -49,7 +55,10 @@ body {
     box-shadow: 12px 12px 0 #242424;
 }
 
-/* Header */
+
+/* ========================================
+   3. HEADER
+======================================== */
 
 .game-header {
     width: 960px;
@@ -60,8 +69,6 @@ body {
     align-items: center;
 }
 
-/* Titelkasten */
-
 .game-heading {
     width: 100%;
     padding: 18px 25px;
@@ -71,12 +78,10 @@ body {
     border-radius: 4px;
 
     text-align: center;
-
     transform: rotate(-1deg);
+
     box-shadow: 7px 7px 0 #171717;
 }
-
-/* Spieltitel */
 
 .game-title {
     margin: 0;
@@ -92,26 +97,27 @@ body {
     text-shadow: 5px 5px 0 #171717;
 }
 
-/* Untertitel */
-
 .game-subtitle {
     margin: 10px 0 0;
 
     font-size: 17px;
     font-weight: 700;
     letter-spacing: 5px;
+
     color: #f5f1e8;
 }
-
-/* Altes Icon */
 
 .game-icon {
     display: none;
 }
 
-/* Canvas-Rahmen */
+
+/* ========================================
+   4. CANVAS & RAHMEN
+======================================== */
 
 .canvas-wrapper {
+    position: relative;
     width: max-content;
     margin: 0 auto;
 
@@ -122,13 +128,198 @@ body {
     box-shadow: 7px 7px 0 #171717;
 }
 
-/* Canvas: Originalgröße aus HTML */
-
-#game {
+#canvas {
     display: block;
 }
 
-/* Footer */
+
+/* ========================================
+   5. HAUPTMENÜ
+======================================== */
+
+.main-menu {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+    isolation: isolate;
+
+    background-image:
+        linear-gradient(
+            rgba(0, 0, 0, 0.25),
+            rgba(0, 0, 0, 0.55)
+        ),
+        url("./assets/img/Berliner\ Sonnenuntergang\ mit\ Graffiti.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    border-radius: 12px;
+
+    box-shadow:
+        inset 0 0 35px 12px rgba(0, 0, 0, 0.8),
+        inset 0 0 100px 30px rgba(0, 0, 0, 0.5);
+
+    color: #f5f1e8;
+    text-align: center;
+}
+
+.menu-content {
+    position: relative;
+    z-index: 4;
+
+    width: 440px;
+    max-width: 90%;
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+
+/* ========================================
+   6. CRT – RÖHRENFERNSEHER-EFFEKT
+======================================== */
+
+.main-menu::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    pointer-events: none;
+
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 0, 0, 0.28) 4px
+    );
+}
+
+.main-menu::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+
+    pointer-events: none;
+
+    background: radial-gradient(
+        ellipse at center,
+        transparent 40%,
+        rgba(0, 0, 0, 0.75) 100%
+    );
+
+    animation: crt-flicker 0.15s infinite;
+}
+
+.crt-indicator {
+    position: absolute;
+    top: 20px;
+    left: 25px;
+    z-index: 4;
+
+    font-family: monospace;
+    font-size: 16px;
+    letter-spacing: 2px;
+
+    color: #f5f1e8;
+    text-shadow: 2px 2px 0 #171717;
+}
+
+
+/* ========================================
+   7. MENÜBUTTONS
+======================================== */
+
+.menu-content button {
+    width: 100%;
+    padding: 14px 20px;
+
+    background: rgba(23, 23, 23, 0.9);
+    border: 3px solid #171717;
+    border-radius: 3px;
+
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 4px;
+
+    color: #f5f1e8;
+
+    box-shadow: 5px 5px 0 #000;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        color 0.2s,
+        border-color 0.2s,
+        box-shadow 0.2s,
+        transform 0.2s;
+}
+
+.menu-content button:hover {
+    background: #b83232;
+    color: #ffffff;
+    border-color: #171717;
+
+    box-shadow: 5px 5px 0 #000;
+    transform: translateX(5px);
+}
+
+.menu-content button:focus-visible {
+    outline: 3px solid #f5f1e8;
+    outline-offset: 4px;
+}
+
+
+/* ========================================
+   8. CONTROLS & ABOUT
+======================================== */
+
+.menu-page h2 {
+    margin: 0 0 25px;
+
+    font-family: 'Bangers', cursive;
+    font-size: 48px;
+    letter-spacing: 4px;
+
+    color: #f5f1e8;
+    text-shadow: 3px 3px 0 #b83232;
+}
+
+.menu-page p {
+    margin: 15px 0;
+
+    font-size: 20px;
+    color: #f5f1e8;
+    text-shadow: 2px 2px 0 #171717;
+}
+
+.menu-page button {
+    margin-top: 25px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+
+/* ========================================
+   9. FOOTER
+======================================== */
 
 .game-footer {
     width: 960px;
@@ -139,8 +330,6 @@ body {
     align-items: center;
     gap: 20px;
 }
-
-/* Steuerung */
 
 .controls {
     padding: 10px 18px;
@@ -157,14 +346,10 @@ body {
     transform: rotate(-1deg);
 }
 
-/* Level-Anzeige */
-
 .level-info {
     padding: 10px 18px;
 
     background: #b83232;
-    color: #ffffff;
-
     border: 4px solid #171717;
     border-radius: 4px;
 
@@ -172,14 +357,37 @@ body {
     font-weight: 700;
     letter-spacing: 1px;
 
+    color: #ffffff;
+
     box-shadow: 5px 5px 0 #171717;
     transform: rotate(2deg);
 }
 
-/* Kleinere Bildschirme */
+
+/* ========================================
+   10. ANIMATIONEN
+======================================== */
+
+@keyframes crt-flicker {
+    0% {
+        opacity: 0.90;
+    }
+
+    50% {
+        opacity: 0.96;
+    }
+
+    100% {
+        opacity: 0.92;
+    }
+}
+
+
+/* ========================================
+   11. RESPONSIVE
+======================================== */
 
 @media (max-width: 1050px) {
-
     body {
         justify-content: flex-start;
         overflow-x: auto;
@@ -187,5 +395,16 @@ body {
 
     .game-container {
         flex-shrink: 0;
+    }
+}
+
+
+/* ========================================
+   12. REDUZIERTE ANIMATIONEN
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .main-menu::after {
+        animation: none;
     }
 }

@@ -21,10 +21,12 @@
     <script src="./models/keyboard.class.js"></script>
     <script src="./models/throwable-object.class.js"></script>
     <script src="./models/endboss.class.js"></script>
+
     <script src="./js/game.js"></script>
+    <script src="./js/menu.js"></script>
 </head>
 
-<body onload="init()">
+<body>
 
     <main class="game-container">
 
@@ -35,13 +37,45 @@
             </div>
         </header>
 
+
         <div class="canvas-wrapper">
+
             <canvas id="canvas" width="960" height="540"></canvas>
+
+            <div id="main-menu" class="main-menu">
+                <div class="crt-indicator">● CH 01 &nbsp; 2026</div>
+                <div class="menu-content">
+
+                    <div id="menu-buttons" class="menu-buttons">
+                        <button onclick="startGame()">START GAME</button>
+                        <button onclick="showMenuPage('controls')">CONTROLS</button>
+                        <button onclick="showMenuPage('about')">ABOUT</button>
+                        <button id="sound-button" onclick="toggleSound()">SOUND: ON</button>
+                    </div>
+
+                    <div id="controls" class="menu-page hidden">
+                        <h2>CONTROLS</h2>
+                        <p>← / → — Bewegen</p>
+                        <p>SPACE — Springen</p>
+                        <p>D — Ei werfen</p>
+                        <button onclick="backToMenu()">BACK</button>
+                    </div>
+
+                    <div id="about" class="menu-page hidden">
+                        <h2>ABOUT</h2>
+                        <p>SATIRE PUR - Kämpfe dich durch die Straßen und überlebe das Chaos!</p>
+                        <p>Mit diesem Projekt wird keinerlei politischer Bezug genommen, es dient lediglich zu Unterhaltungszwecken.</p>
+                        <button onclick="backToMenu()">BACK</button>
+                    </div>
+
+                </div>
+            </div>
+
         </div>
+
 
     </main>
 
 </body>
 
 </html>
-

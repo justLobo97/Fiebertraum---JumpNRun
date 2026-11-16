@@ -15,7 +15,7 @@ class World {
     camera_x = 0;
     keyboard;
     level_end_x = 0;
-    backgroundMusic = new Audio("./assets/audio/beat.wav");
+    backgroundMusic = new Audio("./audio/beat.mp3");
     statusBar = new StatusBar();
     throwableObjects = [];
     canThrow = true;
@@ -29,8 +29,6 @@ class World {
         this.draw();
         this.setWorld();
         this.run();
-
-        this.playBackgroundMusic();
     }
 
     setWorld() {
@@ -71,14 +69,6 @@ class World {
             }
         });
     }
-
-
-    playBackgroundMusic() {
-        this.backgroundMusic.loop = true;
-        this.backgroundMusic.volume = 0.3;
-        this.backgroundMusic.play();
-    }
-
 
     draw() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
