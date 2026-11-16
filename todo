@@ -1,13 +1,14 @@
 TO DO : 
 - Menü einfügen, mit PLAY Button der dann verknüpft wird mit Musik
-- NPCs sollen nur in ihrem Bereich nach rechts und links laufen
 - Animationen bei den NPCs einfügen
 - Friedrich hitbox anpassen
 - Einfügen dass man den NPC besiegt wenn man ihm auf den Kopf springt wie bei Mario 
-- Char Waffe für Endkampf einfügen
 - neue MAP für Endkampf einfügen + Teleport Punkt
 - Schnitzel als Item für Leben auffüllen
 - Sounds einfügen 
 - Spiel Ende einfügen mit restart button
 - Steuerung im Menü anzeigen lassen (how to)
 - Sounds
+- schneller springen/fallen
+- linke2 character png fixen
+

@@ -18,19 +18,15 @@ class Talahon1 extends MovableObject {
         super().loadImage("./assets/talahon1/idle/idle_00.png");
         this.loadImages(this.IMAGES_WALKING);
 
-        this.x = 300 //+ Math.random() * 500;
-        //this.speed = 0.15 + Math.random() * 0.25;
+        this.x = 300;
+
+        this.startPatrol();
         this.animate();
     }
 
     animate() {
-        //setInterval(() => {
-        //    this.moveLeft();
-        //}, 1000 / 60); is dann fürs nach links laufen
-
         setInterval(() => {
             this.playAnimation(this.IMAGES_WALKING);
-            this.otherDirection = true;
         }, 200);
     }
 }

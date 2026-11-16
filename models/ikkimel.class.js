@@ -19,17 +19,18 @@ class Ikkimel extends MovableObject {
     ];
 
     constructor() {
-        super().loadImage("./assets/linke/idle/idle_00.png");
+        super().loadImage("./assets/ikkimel/idle/idle_00.png");
         this.loadImages(this.IMAGES_WALKING);
 
         this.x = 1300;
+
+        this.startPatrol();
         this.animate();
     }
 
     animate() {
         setInterval(() => {
             this.playAnimation(this.IMAGES_WALKING);
-            this.otherDirection = true;
         }, 200);
     }
 }

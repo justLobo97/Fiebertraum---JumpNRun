@@ -23,7 +23,12 @@ class MovableObject extends DrawableObject {
     }
 
     isAboveGround() {
-        return this.y < 350;
+        if (this instanceof ThrowableObject) {
+            return true;
+        }
+        else {
+            return this.y < 350;
+        }
     }
 
 
@@ -78,4 +83,51 @@ class MovableObject extends DrawableObject {
         this.otherDirection = true;
     }
 
+
+    startPatrol() {
+        this.startX = this.x;
+        this.speed = 0.3 + Math.random() * 0.4;
+        this.patrolDistance = 80 + Math.random() * 120;
+        this.otherDirection = Math.random() < 0.5;
+
+        this.isPausing = false;
+        this.nextPause = Date.now() + 2000 + Math.random() * 3000;
+
+        setInterval(() => {
+            this.patrol();
+        }, 1000 / 60);
+    }
+
+    patrol() {
+        if (this.isDead()) return;
+        if (this.isPausing) return;
+
+        if (Date.now() >= this.nextPause) {
+            this.pausePatrol();
+            return;
+        }
+
+        if (this.x >= this.startX + this.patrolDistance) {
+            this.otherDirection = true;
+        }
+
+        if (this.x <= this.startX - this.patrolDistance) {
+            this.otherDirection = false;
+        }
+
+        if (this.otherDirection) {
+            this.moveLeft();
+        } else {
+            this.moveRight();
+        }
+    }
+
+    pausePatrol() {
+        this.isPausing = true;
+
+        setTimeout(() => {
+            this.isPausing = false;
+            this.nextPause = Date.now() + 2000 + Math.random() * 3000;
+        }, 1000 + Math.random() * 2000);
+    }
 }

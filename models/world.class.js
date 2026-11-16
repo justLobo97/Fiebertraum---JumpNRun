@@ -17,6 +17,8 @@ class World {
     level_end_x = 0;
     backgroundMusic = new Audio("./assets/audio/beat.wav");
     statusBar = new StatusBar();
+    throwableObjects = [];
+    canThrow = true;
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -26,7 +28,7 @@ class World {
         this.loadBackgrounds();
         this.draw();
         this.setWorld();
-        this.checkCollisions();
+        this.run();
 
         this.playBackgroundMusic();
     }
@@ -35,17 +37,41 @@ class World {
         this.character.world = this;
     }
 
-    checkCollisions() {
+    run() {
         setInterval(() => {
-            this.enemies.forEach((enemy) => {
-                if (this.character.isColliding(enemy)) {
-                    this.character.hit();
-                    this.statusBar.setPercentage(this.character.energy);
-                    console.log("Collision with Character, energy", this.character.energy);
-                }
-            });
+            this.checkCollisions();
         }, 200);
     }
+
+    checkThrowObjects() {
+        if (this.keyboard.D && !this.character.isDead()) {
+            let egg = new ThrowableObject(
+                this.character.x + 75,
+                this.character.y + 45
+            );
+            this.throwableObjects.push(egg);
+        }
+    }
+
+    removeEgg(egg) {
+        let index = this.throwableObjects.indexOf(egg);
+
+        if (index !== -1) {
+            this.throwableObjects.splice(index, 1);
+        }
+    }
+
+
+    checkCollisions() {
+        this.enemies.forEach((enemy) => {
+            if (this.character.isColliding(enemy)) {
+                this.character.hit();
+                this.statusBar.setPercentage(this.character.energy);
+                console.log("Collision with Character, energy", this.character.energy);
+            }
+        });
+    }
+
 
     playBackgroundMusic() {
         this.backgroundMusic.loop = true;
@@ -67,6 +93,7 @@ class World {
 
         this.addTopMap(this.character);
         this.addObjectsToMap(this.enemies);
+        this.addObjectsToMap(this.throwableObjects);
 
         this.ctx.translate(-this.camera_x, 0);
 
@@ -144,4 +171,6 @@ class World {
 
         this.level_end_x = x;
     }
+
+
 }
