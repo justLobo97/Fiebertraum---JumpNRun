@@ -18,6 +18,13 @@ class Character extends MovableObject {
 
     world;
 
+    offset = {
+        top: 15,
+        bottom: 5,
+        left: 30,
+        right: 30
+    };
+
     constructor() {
         super().loadImage("./assets/alice/idle/idle_00.png");
         this.loadImages(this.IMAGES_WALKING);
@@ -27,40 +34,38 @@ class Character extends MovableObject {
     }
 
     animate() {
+        setInterval(() => {
+
+            if (this.world.keyboard.RIGHT && this.x < this.world.level_end_x - this.width) {
+                this.moveRight();
+            }
+
+            if (this.world.keyboard.LEFT && this.x > 0) {
+                this.moveLeft();
+            }
+
+            if (this.world.keyboard.SPACE && !this.isAboveGround()) {
+                this.jump();
+            }
+
+            this.updateCamera();
+
+        }, 1000 / 60);
+
 
         setInterval(() => {
 
             if (this.isAboveGround()) {
                 this.playAnimation(this.IMAGES_JUMPING);
             }
-            else {
-                if (this.world.keyboard.RIGHT && this.x < this.world.level_end_x - this.width) {
-                    this.x += this.speed;
-                    this.otherDirection = false;
-                }
-                if (this.world.keyboard.LEFT && this.x > 0) {
-                    this.x -= this.speed;
-                    this.otherDirection = true;
-                }
-            }
-
-            if(this.world.keyboard.SPACE) {
-                this.speedY = 20;
-            }
-
-            this.updateCamera();
-        }, 1000 / 60);
-
-
-        setInterval(() => {
-
-            if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
+            else if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
                 this.playAnimation(this.IMAGES_WALKING);
-            } else {
+            }
+            else {
                 this.loadImage("./assets/alice/idle/idle_00.png");
             }
 
-        }, 50);
+        }, 100);
     }
 
 
@@ -85,6 +90,6 @@ class Character extends MovableObject {
     }
 
     jump() {
-
+        this.speedY = 18;
     }
 }

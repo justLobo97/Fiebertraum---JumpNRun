@@ -7,6 +7,13 @@ class Talahon1 extends MovableObject {
         "./assets/talahon1/idle/idle_03.png"
     ];
 
+    offset = {
+        top: 10,
+        bottom: 5,
+        left: 20,
+        right: 20
+    };
+
     constructor() {
         super().loadImage("./assets/talahon1/idle/idle_00.png");
         this.loadImages(this.IMAGES_WALKING);
@@ -17,7 +24,10 @@ class Talahon1 extends MovableObject {
     }
 
     animate() {
-        //this.moveLeft();
+        //setInterval(() => {
+        //    this.moveLeft();
+        //}, 1000 / 60); is dann fürs nach links laufen
+
         setInterval(() => {
             this.playAnimation(this.IMAGES_WALKING);
             this.otherDirection = true;

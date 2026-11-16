@@ -4,6 +4,13 @@ class Friedrich extends MovableObject {
     width = 200;
     y = 270;
 
+    offset = {
+        top: 10,
+        bottom: 5,
+        left: 20,
+        right: 20
+    };
+    
     IMAGES_WALKING = [
         "./assets/merz/idle/idle_00.png",
         "./assets/merz/idle/idle_01.png",

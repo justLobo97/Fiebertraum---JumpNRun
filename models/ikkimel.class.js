@@ -4,6 +4,12 @@ class Ikkimel extends MovableObject {
     width = 150;
     y = 320;
 
+    offset = {
+        top: 10,
+        bottom: 5,
+        left: 20,
+        right: 20
+    };
 
     IMAGES_WALKING = [
         "./assets/ikkimel/idle/idle_00.png",
