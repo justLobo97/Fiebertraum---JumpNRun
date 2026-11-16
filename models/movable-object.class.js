@@ -1,16 +1,10 @@
-class MovableObject {
-    x = 50;
-    y = 350;
-    img;
-    height = 120;
-    width = 120;
-    imageCache = {};
-    currentImage = 0;
+class MovableObject extends DrawableObject {
     speed = 0.15;
     otherDirection = false;
     speedY = 0;
     acceleration = 1;
     energy = 100;
+    lastHit = 0;
 
     offset = {
         top: 0,
@@ -32,14 +26,6 @@ class MovableObject {
         return this.y < 350;
     }
 
-    loadImage(path) {
-        this.img = new Image();
-        this.img.src = path;
-    }
-
-    draw(ctx) {
-        ctx.drawImage(this.img, this.x, this.y, this.width, this.height);
-    }
 
     drawFrame(ctx) {
         if (
@@ -80,14 +66,19 @@ class MovableObject {
         if (this.energy < 0) {
             this.energy = 0;
         }
+        else {
+            this.lastHit = new Date().getTime();
+        }
     }
 
-    loadImages(array) {
-        array.forEach((path) => {
-            let img = new Image();
-            img.src = path;
-            this.imageCache[path] = img;
-        });
+    isDead() {
+        return this.energy == 0;
+    }
+
+    isHurt() {
+        let timepassed = new Date().getTime() - this.lastHit; //in ms
+        timepassed = timepassed / 1000; //in sekunden
+        return timepassed < 0.5;
     }
 
     playAnimation(images) {

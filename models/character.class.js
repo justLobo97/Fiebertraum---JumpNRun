@@ -4,7 +4,7 @@ class Character extends MovableObject {
     IMAGES_WALKING = [
         "./assets/alice/run/run_04.png",
         "./assets/alice/run/run_03.png",
-        "./assets/alice/run/run_02.png",
+        "./assets/alice/run/run_02.png"
     ];
 
     IMAGES_JUMPING = [
@@ -16,7 +16,22 @@ class Character extends MovableObject {
         "./assets/alice/jump/jump_05.png"
     ];
 
+    IMAGES_DEAD = [
+        "./assets/alice/ko/ko_00.png",
+        "./assets/alice/ko/ko_01.png",
+        "./assets/alice/ko/ko_02.png",
+        "./assets/alice/ko/ko_03.png"
+    ];
+
+    IMAGES_HURT = [
+        "./assets/alice/hurt/hurt_00.png",
+        "./assets/alice/hurt/hurt_01.png",
+        "./assets/alice/hurt/hurt_02.png",
+        "./assets/alice/hurt/hurt_03.png"
+    ];
+
     world;
+    deathAnimationIndex = 0;
 
     offset = {
         top: 15,
@@ -29,6 +44,9 @@ class Character extends MovableObject {
         super().loadImage("./assets/alice/idle/idle_00.png");
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_JUMPING);
+        this.loadImages(this.IMAGES_DEAD);
+        this.loadImages(this.IMAGES_HURT);
+
         this.applyGravity();
         this.animate();
     }
@@ -55,12 +73,25 @@ class Character extends MovableObject {
 
         setInterval(() => {
 
-            if (this.isAboveGround()) {
+            if (this.isDead()) {
+                if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
+                    this.loadImage(this.IMAGES_DEAD[this.deathAnimationIndex]);
+                    this.deathAnimationIndex++;
+                }
+            }
+
+            else if (this.isHurt()) {
+                this.playAnimation(this.IMAGES_HURT);
+            }
+            
+            else if (this.isAboveGround()) {
                 this.playAnimation(this.IMAGES_JUMPING);
             }
+
             else if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
                 this.playAnimation(this.IMAGES_WALKING);
             }
+
             else {
                 this.loadImage("./assets/alice/idle/idle_00.png");
             }
