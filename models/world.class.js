@@ -54,7 +54,7 @@ class World {
                     this.showGameOver();
                 }, 600);
             }
-        }, 200);
+        }, 1000 / 60);
     }
 
     checkThrowObjects() {
@@ -87,10 +87,30 @@ class World {
 
     checkCollisions() {
         this.enemies.forEach((enemy) => {
+
+            if (enemy.isDead()) {
+                return;
+            }
+
             if (this.character.isColliding(enemy)) {
-                this.character.hit();
-                this.statusBar.setPercentage(this.character.energy);
-                console.log("Collision with Character, energy", this.character.energy);
+
+                let characterFeet = this.character.y
+                    + this.character.height
+                    - this.character.offset.bottom;
+
+                let enemyHead = enemy.y + enemy.offset.top;
+
+                if (
+                    (enemy instanceof Talahon1 || enemy instanceof Talahon2) &&
+                    this.character.speedY < 0 &&
+                    characterFeet < enemyHead + 50
+                ) {
+                    enemy.energy = 0;
+                    this.character.speedY = 12;
+                } else {
+                    this.character.hit();
+                    this.statusBar.setPercentage(this.character.energy);
+                }
             }
         });
     }
