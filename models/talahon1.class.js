@@ -47,7 +47,7 @@ class Talahon1 extends MovableObject {
                     this.deathAnimationIndex++;
                 } else {
                     clearInterval(animation);
-                    this.isRemoved = true;
+                    
                 }
 
             } else {
