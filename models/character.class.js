@@ -54,6 +54,10 @@ class Character extends MovableObject {
     animate() {
         setInterval(() => {
 
+            if (this.isDead() || this.world.gameOver) {
+                return;
+            }
+
             if (this.world.keyboard.RIGHT && this.x < this.world.level_end_x - this.width) {
                 this.moveRight();
             }

@@ -19,6 +19,7 @@ class World {
     statusBar = new StatusBar();
     throwableObjects = [];
     canThrow = true;
+    gameOver = false;
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -35,18 +36,42 @@ class World {
         this.character.world = this;
     }
 
+    showGameOver() {
+        this.backgroundMusic.pause();
+        document.getElementById("game-over").classList.remove("hidden");
+    }
+
     run() {
         setInterval(() => {
-            this.checkCollisions();
+            if (!this.gameOver && !this.character.isDead()) {
+                this.checkCollisions();
+            }
+
+            if (this.character.isDead() && !this.gameOver) {
+                this.gameOver = true;
+
+                setTimeout(() => {
+                    this.showGameOver();
+                }, 600);
+            }
         }, 200);
     }
 
     checkThrowObjects() {
         if (this.keyboard.D && !this.character.isDead()) {
+
+            let eggX = this.character.x + 75;
+
+            if (this.character.otherDirection) {
+                eggX = this.character.x - 20;
+            }
+
             let egg = new ThrowableObject(
-                this.character.x + 75,
-                this.character.y + 45
+                eggX,
+                this.character.y + 45,
+                this.character.otherDirection
             );
+
             this.throwableObjects.push(egg);
         }
     }
@@ -161,6 +186,4 @@ class World {
 
         this.level_end_x = x;
     }
-
-
 }

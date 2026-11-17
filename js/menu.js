@@ -41,3 +41,7 @@ function toggleSound() {
         world.backgroundMusic.muted = !soundEnabled;
     }
 }
+
+function returnToMenu() {
+    location.reload();
+}

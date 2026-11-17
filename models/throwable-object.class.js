@@ -2,10 +2,11 @@ class ThrowableObject extends MovableObject {
 
     hasHitGround = false;
 
-    constructor(x, y) {
+    constructor(x, y, otherDirection) {
         super().loadImage("./assets/egg.png");
         this.x = x;
         this.y = y;
+        this.otherDirection = otherDirection;
         this.width = 55;
         this.height = 35;
         this.throw();
@@ -17,8 +18,14 @@ class ThrowableObject extends MovableObject {
 
         let throwInterval = setInterval(() => {
 
-            // Horizontal bewegen
-            this.x += 8;
+            // Horizontal bewegen + werfen
+            if (this.otherDirection) {
+                this.x -= 8;
+            }
+            else {
+                this.x += 8;
+            }
+
 
             // Vertikal bewegen
             this.y -= this.speedY;
