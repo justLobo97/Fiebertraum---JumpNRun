@@ -1,9 +1,17 @@
 class Linke extends MovableObject {
 
-    IMAGES_WALKING = [
+    IMAGES_IDLE = [
         "./assets/linke/idle/idle_00.png",
         "./assets/linke/idle/idle_01.png",
-        "./assets/linke/idle/idle_03.png",
+        "./assets/linke/idle/idle_02.png",
+        "./assets/linke/idle/idle_03.png"
+    ];
+
+    IMAGES_WALKING = [
+        "./assets/linke/walk/walk_00.png",
+        "./assets/linke/walk/walk_01.png",
+        "./assets/linke/walk/walk_02.png",
+        "./assets/linke/walk/walk_03.png",
     ];
 
     IMAGES_DEAD = [
@@ -28,10 +36,11 @@ class Linke extends MovableObject {
 
     constructor() {
         super().loadImage("./assets/linke/idle/idle_00.png");
+        this.loadImages(this.IMAGES_IDLE);
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_DEAD);
 
-        this.x = 9000;
+        this.x = 900;
 
         this.startPatrol();
         this.animate();
@@ -47,11 +56,16 @@ class Linke extends MovableObject {
                     this.deathAnimationIndex++;
                 } else {
                     clearInterval(animation);
-                    
                 }
 
+            } else if (this.isPausing) {
+
+                this.playAnimation(this.IMAGES_IDLE);
+
             } else {
+
                 this.playAnimation(this.IMAGES_WALKING);
+
             }
 
         }, 200);

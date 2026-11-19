@@ -1,6 +1,7 @@
 class Character extends MovableObject {
 
     speed = 10;
+    
     IMAGES_WALKING = [
         "./assets/alice/run/run_04.png",
         "./assets/alice/run/run_03.png",

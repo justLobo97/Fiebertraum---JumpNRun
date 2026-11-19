@@ -68,11 +68,6 @@ class MovableObject extends DrawableObject {
         this.currentImage++;
     }
 
-    jump() {
-        this.speedY = 18;
-    }
-
-
     moveRight() {
         this.x += this.speed;
         this.otherDirection = false;

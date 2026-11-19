@@ -1,10 +1,17 @@
 class Talahon1 extends MovableObject {
 
-    IMAGES_WALKING = [
+    IMAGES_IDLE = [
         "./assets/talahon1/idle/idle_00.png",
         "./assets/talahon1/idle/idle_01.png",
         "./assets/talahon1/idle/idle_02.png",
         "./assets/talahon1/idle/idle_03.png"
+    ];
+
+    IMAGES_WALKING = [
+        "./assets/talahon1/walk/walk_00.png",
+        "./assets/talahon1/walk/walk_01.png",
+        "./assets/talahon1/walk/walk_02.png",
+        "./assets/talahon1/walk/walk_03.png"
     ];
 
     IMAGES_DEAD = [
@@ -29,6 +36,7 @@ class Talahon1 extends MovableObject {
 
     constructor() {
         super().loadImage("./assets/talahon1/idle/idle_00.png");
+        this.loadImages(this.IMAGES_IDLE);
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_DEAD);
 
@@ -48,11 +56,16 @@ class Talahon1 extends MovableObject {
                     this.deathAnimationIndex++;
                 } else {
                     clearInterval(animation);
-                    
                 }
 
+            } else if (this.isPausing) {
+
+                this.playAnimation(this.IMAGES_IDLE);
+
             } else {
+
                 this.playAnimation(this.IMAGES_WALKING);
+
             }
 
         }, 200);
