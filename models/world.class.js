@@ -101,7 +101,11 @@ class World {
                 let enemyHead = enemy.y + enemy.offset.top;
 
                 if (
-                    (enemy instanceof Talahon1 || enemy instanceof Talahon2) &&
+                    enemy instanceof Talahon1 || 
+                    enemy instanceof Talahon2 || 
+                    enemy instanceof Linke || 
+                    enemy instanceof Linke2 
+                    &&
                     this.character.speedY < 0 &&
                     characterFeet < enemyHead + 50
                 ) {

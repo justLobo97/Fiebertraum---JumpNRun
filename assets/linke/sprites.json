@@ -8,11 +8,11 @@
       "idle/idle_02.png",
       "idle/idle_03.png"
     ],
-    "run": [
-      "run/run_00.png",
-      "run/run_01.png",
-      "run/run_02.png",
-      "run/run_03.png"
+    "walk": [
+      "walk/walk_00.png",
+      "walk/walk_01.png",
+      "walk/walk_02.png",
+      "walk/walk_03.png"
     ],
     "hurt": [
       "hurt/hurt_00.png"

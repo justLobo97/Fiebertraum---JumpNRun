@@ -8,6 +8,7 @@ class Talahon2 extends MovableObject {
     ];
 
     IMAGES_DEAD = [
+        "./assets/talahon2/hurt/hurt_00.png",
         "./assets/talahon2/ko/ko_00.png",
         "./assets/talahon2/ko/ko_01.png",
         "./assets/talahon2/ko/ko_02.png",
