@@ -26,6 +26,7 @@ class Linke extends MovableObject {
     ];
 
     deathAnimationIndex = 0;
+    deathSoundName = "linkeDead";
 
     offset = {
         top: 10,
@@ -43,31 +44,7 @@ class Linke extends MovableObject {
         this.x = 900;
 
         this.startPatrol();
-        this.animate();
+        this.animateEnemy();
     }
 
-    animate() {
-        let animation = setInterval(() => {
-
-            if (this.isDead()) {
-
-                if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
-                    this.loadImage(this.IMAGES_DEAD[this.deathAnimationIndex]);
-                    this.deathAnimationIndex++;
-                } else {
-                    clearInterval(animation);
-                }
-
-            } else if (this.isPausing) {
-
-                this.playAnimation(this.IMAGES_IDLE);
-
-            } else {
-
-                this.playAnimation(this.IMAGES_WALKING);
-
-            }
-
-        }, 200);
-    }
 }

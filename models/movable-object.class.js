@@ -5,6 +5,8 @@ class MovableObject extends DrawableObject {
     acceleration = 1;
     energy = 100;
     lastHit = 0;
+    deathSound = null;
+    deathSoundPlayed = false;
 
     offset = {
         top: 0,
@@ -79,11 +81,46 @@ class MovableObject extends DrawableObject {
     }
 
 
+    animateEnemy() {
+        let animation = setInterval(() => {
+
+            if (this.isDead()) {
+
+                if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
+                    this.loadImage(this.IMAGES_DEAD[this.deathAnimationIndex]);
+                    this.deathAnimationIndex++;
+                } else {
+                    clearInterval(animation);
+                }
+
+            } else if (this instanceof Ikkimel && this.isHurt) {
+
+                this.playAnimation(this.IMAGES_HURT);
+
+            } else if (!world?.introScene?.finished) {
+
+                this.playAnimation(this.IMAGES_IDLE);
+
+            } else if (this.isPausing) {
+
+                this.playAnimation(this.IMAGES_IDLE);
+
+            } else {
+
+                this.playAnimation(this.IMAGES_WALKING);
+
+            }
+
+        }, 200);
+    }
+
     startPatrol() {
         this.startX = this.x;
         this.speed = 0.3 + Math.random() * 0.4;
         this.patrolDistance = 80 + Math.random() * 120;
-        this.otherDirection = Math.random() < 0.5;
+        this.otherDirection = this instanceof Talahon1
+            ? true
+            : Math.random() < 0.5;
 
         this.isPausing = false;
         this.nextPause = Date.now() + 2000 + Math.random() * 3000;
@@ -91,6 +128,8 @@ class MovableObject extends DrawableObject {
         setInterval(() => {
 
             if (this.isDead()) return;
+
+            if (!world?.introScene?.finished) return;
 
             if (this instanceof Ikkimel && this.isHurt) return;
 
@@ -137,4 +176,12 @@ class MovableObject extends DrawableObject {
             this.energy--;
         }
     }
+
+    playDeathSound() {
+        if (this.isDead() && !this.deathSoundPlayed && this.deathSoundName) {
+            this.deathSoundPlayed = true;
+            soundManager.play(this.deathSoundName);
+        }
+    }
+
 }

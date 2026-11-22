@@ -57,36 +57,7 @@ class Ikkimel extends MovableObject {
         this.x = 1300;
 
         this.startPatrol();
-        this.animate();
-    }
-
-    animate() {
-        let animation = setInterval(() => {
-
-            if (this.isDead()) {
-
-                if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
-                    this.loadImage(this.IMAGES_DEAD[this.deathAnimationIndex]);
-                    this.deathAnimationIndex++;
-                } else {
-                    clearInterval(animation);
-                }
-
-            } else if (this.isHurt) {
-
-                this.playAnimation(this.IMAGES_HURT);
-
-            } else if (this.isPausing) {
-
-                this.playAnimation(this.IMAGES_IDLE);
-
-            } else {
-
-                this.playAnimation(this.IMAGES_WALKING);
-
-            }
-
-        }, 200);
+        this.animateEnemy();
     }
 
     takeEggHit() {

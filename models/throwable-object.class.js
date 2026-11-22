@@ -17,25 +17,24 @@ class ThrowableObject extends MovableObject {
 
         let throwInterval = setInterval(() => {
 
-            // Horizontal bewegen + werfen
+            if (this.hasHit) {
+                clearInterval(throwInterval);
+                return;
+            }
+
             if (this.otherDirection) {
                 this.x -= 8;
-            }
-            else {
+            } else {
                 this.x += 8;
             }
 
-
-            // Vertikal bewegen
             this.y -= this.speedY;
-
-            // Schwerkraft
             this.speedY -= this.acceleration;
 
-            // Bodenkollision
             if (this.speedY < 0 && this.y >= 450) {
                 this.y = 450;
                 this.hasHitGround = true;
+                soundManager.play("eggHit");
                 clearInterval(throwInterval);
                 world.removeEgg(this);
             }

@@ -1,7 +1,7 @@
 class Character extends MovableObject {
 
     speed = 10;
-    
+
     IMAGES_WALKING = [
         "./assets/alice/run/run_04.png",
         "./assets/alice/run/run_03.png",
@@ -53,9 +53,17 @@ class Character extends MovableObject {
     }
 
     animate() {
+        // Bewegung
         setInterval(() => {
 
-            if (this.isDead() || this.world.gameOver) {
+            this.checkRunningSound();
+
+            if (
+                this.isDead() ||
+                this.world.gameOver ||
+                this.world.bossScene.active ||
+                this.world?.introScene?.active
+            ) {
                 return;
             }
 
@@ -67,7 +75,7 @@ class Character extends MovableObject {
                 this.moveLeft();
             }
 
-            if (this.world.keyboard.SPACE && !this.isAboveGround()) {
+            if (this.world.keyboard.SPACE && !this.isAboveGround() && this.world.introScene?.finished) {
                 this.jump();
             }
 
@@ -75,7 +83,24 @@ class Character extends MovableObject {
 
         }, 1000 / 60);
 
+        // Landung erkennen
+        setInterval(() => {
 
+            if (!this.world || this.isDead()) return;
+
+            if (this.isAboveGround()) {
+                this.wasInAir = true;
+            }
+
+            else if (this.wasInAir) {
+                this.wasInAir = false;
+                soundManager.play("landing");
+            }
+
+        }, 1000 / 60);
+
+
+        // Animationen
         setInterval(() => {
 
             if (this.isDead()) {
@@ -88,12 +113,16 @@ class Character extends MovableObject {
             else if (this.isHurt()) {
                 this.playAnimation(this.IMAGES_HURT);
             }
-            
+
             else if (this.isAboveGround()) {
                 this.playAnimation(this.IMAGES_JUMPING);
             }
 
-            else if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
+            else if (
+                !this.world.bossScene.active &&
+                !this.world.introScene?.active &&
+                (this.world.keyboard.RIGHT || this.world.keyboard.LEFT)
+            ) {
                 this.playAnimation(this.IMAGES_WALKING);
             }
 
@@ -104,6 +133,22 @@ class Character extends MovableObject {
         }, 100);
     }
 
+    checkRunningSound() {
+        let isWalking = (
+            (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) &&
+            !this.isAboveGround() &&
+            !this.isDead() &&
+            !this.world.gameOver &&
+            !this.world.bossScene.active &&
+            !this.world.introScene?.active
+        );
+
+        if (isWalking) {
+            soundManager.playLoop("running");
+        } else {
+            soundManager.stop("running");
+        }
+    }
 
     updateCamera() {
         let screenX = this.x + this.world.camera_x;
@@ -127,5 +172,6 @@ class Character extends MovableObject {
 
     jump() {
         this.speedY = 18;
+        soundManager.play("jump");
     }
 }

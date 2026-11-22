@@ -29,6 +29,7 @@ class World {
     throwableObjects = [];
     canThrow = true;
     gameOver = false;
+    wasInAir = false;
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -36,8 +37,12 @@ class World {
 
         this.keyboard = keyboard;
         this.loadBackgrounds();
-        this.draw();
         this.setWorld();
+
+        this.bossScene = new BossScene(this);
+        this.introScene = new IntroScene(this);
+
+        this.draw();
         this.run();
     }
 
@@ -56,7 +61,17 @@ class World {
                 this.checkCollisions();
                 this.checkEggCollection();
                 this.checkEggHits();
+                this.introScene.checkTrigger();
+                this.bossScene.checkTrigger();
             }
+
+            // Death-Sounds der Gegner
+            this.enemies.forEach(enemy => {
+                enemy.playDeathSound();
+            });
+
+            // Death-Sound von Alice
+            this.character.playDeathSound();
 
             if (this.character.isDead() && !this.gameOver) {
                 this.gameOver = true;
@@ -92,6 +107,7 @@ class World {
             );
 
             this.throwableObjects.push(egg);
+            soundManager.play("throw");
 
             setTimeout(() => {
                 this.canThrow = true;
@@ -103,23 +119,14 @@ class World {
         let x = this.canvas.width - 130;
         let y = 25;
 
-        // Hintergrund
-        this.ctx.fillStyle = "rgba(20, 20, 30, 0.85)";
-        this.ctx.fillRect(x, y, 110, 45);
-
-        // Rahmen
-        this.ctx.strokeStyle = "white";
-        this.ctx.lineWidth = 2;
-        this.ctx.strokeRect(x, y, 110, 45);
-
-        // Ei
-        this.ctx.font = "25px Arial";
+        // Ei-Symbol
+        this.ctx.font = "30px Arial";
         this.ctx.fillText("🥚", x + 12, y + 30);
 
-        // Anzahl
-        this.ctx.fillStyle = "#F5D46A";
-        this.ctx.font = "bold 24px Arial";
-        this.ctx.fillText("× " + this.eggCount, x + 52, y + 30);
+        // Eieranzahl
+        this.ctx.fillStyle = "white";
+        this.ctx.font = "bold 28px monospace";
+        this.ctx.fillText("× " + this.eggCount, x + 55, y + 30);
     }
 
     removeEgg(egg) {
@@ -171,23 +178,26 @@ class World {
 
         this.ctx.translate(this.camera_x, 0);
 
-        
+
         this.addObjectsToMap(this.backgroundObjects);
 
-        
+
         this.addObjectsToMap(this.enemies);
         this.addObjectsToMap(this.eggs);
         this.addObjectsToMap(this.throwableObjects);
 
-        
+
         this.addTopMap(this.character);
 
-        
+
         this.ctx.translate(-this.camera_x, 0);
 
-        
+
         this.addTopMap(this.statusBar);
         this.drawEggCounter();
+
+        this.introScene.draw(this.ctx);
+        this.bossScene.draw(this.ctx);
 
         let self = this;
 
@@ -195,7 +205,7 @@ class World {
             self.draw();
         });
     }
-    
+
     addObjectsToMap(objects) {
         objects.forEach(o => {
             this.addTopMap(o);
@@ -292,6 +302,7 @@ class World {
                     if (egg.isColliding(enemy) && !egg.hasHit) {
                         egg.hasHit = true;
                         enemy.takeEggHit();
+                        soundManager.play("eggHit");
                         this.removeEgg(egg);
                     }
                 }
