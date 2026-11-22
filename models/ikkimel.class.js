@@ -3,7 +3,8 @@ class Ikkimel extends MovableObject {
     height = 150;
     width = 150;
     y = 320;
-    energy = 3;
+    energy = 6;
+    patrolSpeed = 2.0;
     eggDamageable = true;
 
 
@@ -64,13 +65,5 @@ class Ikkimel extends MovableObject {
         if (this.isDead()) return;
 
         this.energy--;
-
-        if (!this.isDead()) {
-            this.isHurt = true;
-
-            setTimeout(() => {
-                this.isHurt = false;
-            }, 400);
-        }
     }
 }

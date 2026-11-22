@@ -61,8 +61,9 @@ class Character extends MovableObject {
             if (
                 this.isDead() ||
                 this.world.gameOver ||
-                this.world.bossScene.active ||
-                this.world?.introScene?.active
+                this.world.bossScene?.active ||
+                this.world.introScene?.active ||
+                this.world.ikkimelScene?.active
             ) {
                 return;
             }
@@ -119,8 +120,9 @@ class Character extends MovableObject {
             }
 
             else if (
-                !this.world.bossScene.active &&
+                !this.world.bossScene?.active &&
                 !this.world.introScene?.active &&
+                !this.world.ikkimelScene?.active &&
                 (this.world.keyboard.RIGHT || this.world.keyboard.LEFT)
             ) {
                 this.playAnimation(this.IMAGES_WALKING);
@@ -139,8 +141,9 @@ class Character extends MovableObject {
             !this.isAboveGround() &&
             !this.isDead() &&
             !this.world.gameOver &&
-            !this.world.bossScene.active &&
-            !this.world.introScene?.active
+            !this.world.bossScene?.active &&
+            !this.world.introScene?.active &&
+            !this.world.ikkimelScene?.active
         );
 
         if (isWalking) {

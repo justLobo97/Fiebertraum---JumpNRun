@@ -4,13 +4,16 @@ class Friedrich extends MovableObject {
     width = 200;
     y = 270;
 
+    isEscaping = false;
+    escapeSpeed = 15;
+
     offset = {
         top: 10,
         bottom: 5,
         left: 20,
         right: 20
     };
-    
+
     IMAGES_WALKING = [
         "./assets/merz/idle/idle_00.png",
         "./assets/merz/idle/idle_01.png",
@@ -31,5 +34,30 @@ class Friedrich extends MovableObject {
             this.playAnimation(this.IMAGES_WALKING);
             this.otherDirection = true;
         }, 200);
+    }
+
+    escapeRight() {
+        if (this.isEscaping) return;
+
+        this.isEscaping = true;
+        this.otherDirection = false;
+        this.isPausing = false;
+
+        const escapeInterval = setInterval(() => {
+            if (this.isDead()) {
+                clearInterval(escapeInterval);
+                return;
+            }
+
+            this.x += this.escapeSpeed;
+
+            // Rechten Bildschirmrand in Weltkoordinaten berechnen
+            let screenRight = -this.world.camera_x + this.world.canvas.width;
+
+            if (this.x > screenRight + this.width) {
+                clearInterval(escapeInterval);
+            }
+
+        }, 1000 / 60);
     }
 }

@@ -12,9 +12,12 @@ class World {
 
     eggs = [
         new CollectableEgg(400, 430),
+        new CollectableEgg(600, 430),
         new CollectableEgg(850, 430),
+        new CollectableEgg(1000, 430),
+        new CollectableEgg(1200, 430),
         new CollectableEgg(1400, 430),
-        new CollectableEgg(2000, 430)
+        new CollectableEgg(1600, 430),
     ];
 
     eggCount = 0;
@@ -41,6 +44,7 @@ class World {
 
         this.bossScene = new BossScene(this);
         this.introScene = new IntroScene(this);
+        this.ikkimelScene = new IkkimelScene(this);
 
         this.draw();
         this.run();
@@ -62,6 +66,8 @@ class World {
                 this.checkEggCollection();
                 this.checkEggHits();
                 this.introScene.checkTrigger();
+                this.ikkimelScene.checkTrigger();
+                this.ikkimelScene.checkBossDefeated();
                 this.bossScene.checkTrigger();
             }
 
@@ -197,6 +203,7 @@ class World {
         this.drawEggCounter();
 
         this.introScene.draw(this.ctx);
+        this.ikkimelScene.draw(this.ctx);
         this.bossScene.draw(this.ctx);
 
         let self = this;
@@ -225,12 +232,10 @@ class World {
         mo.draw(this.ctx);
 
         this.ctx.shadowBlur = 0;
-        mo.drawFrame(this.ctx);
 
         if (mo.otherDirection) {
             this.flipImageBack(mo);
         }
-
     }
 
     flipImage(mo) {

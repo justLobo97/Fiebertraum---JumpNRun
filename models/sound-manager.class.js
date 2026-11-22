@@ -8,6 +8,8 @@ class SoundManager {
         talahonIntro: new Audio("./audio/talahon-intro.mp3"),
         jump: new Audio("./audio/jump.mp3"),
         landing: new Audio("./audio/landing.mp3"),
+        ikkimelBoss: new Audio("./audio/ikkimel-song.mp3"),
+        ikkimelSpeech: new Audio("./audio/ikkimel-speech.mp3"),
 
         talahon1Dead: new Audio("./audio/talahon1dead.mp3"),
         talahon2Dead: new Audio("./audio/talahon2dead.mp3"),

@@ -26,8 +26,8 @@ class BossScene {
     start() {
         this.started = true;
         this.active = true;
-        soundManager.play("speech");
 
+        soundManager.play("speech");
 
         this.dialogue = [
             "Wenn wir den Wohlstand erhalten wollen, den wir heute haben.",
@@ -37,7 +37,18 @@ class BossScene {
         setTimeout(() => {
             this.dialogue = [];
             this.active = false;
+
             soundManager.stop("speech");
+
+            // Friedrich flüchtet nach rechts
+            let friedrich = this.world.enemies.find(
+                enemy => enemy instanceof Friedrich
+            );
+
+            if (friedrich) {
+                friedrich.escapeRight();
+            }
+
         }, 7500);
     }
 

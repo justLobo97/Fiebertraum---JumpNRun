@@ -97,7 +97,10 @@ class MovableObject extends DrawableObject {
 
                 this.playAnimation(this.IMAGES_HURT);
 
-            } else if (!world?.introScene?.finished) {
+            } else if (
+                !world?.introScene?.finished ||
+                (this instanceof Ikkimel && world?.ikkimelScene?.active)
+            ) {
 
                 this.playAnimation(this.IMAGES_IDLE);
 
@@ -116,7 +119,7 @@ class MovableObject extends DrawableObject {
 
     startPatrol() {
         this.startX = this.x;
-        this.speed = 0.3 + Math.random() * 0.4;
+        this.speed = this.patrolSpeed ?? (0.3 + Math.random() * 0.4);
         this.patrolDistance = 80 + Math.random() * 120;
         this.otherDirection = this instanceof Talahon1
             ? true
@@ -128,10 +131,9 @@ class MovableObject extends DrawableObject {
         setInterval(() => {
 
             if (this.isDead()) return;
-
             if (!world?.introScene?.finished) return;
 
-            if (this instanceof Ikkimel && this.isHurt) return;
+            if (world?.ikkimelScene?.active) return;
 
             this.patrol();
 
