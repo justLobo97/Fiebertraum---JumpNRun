@@ -89,7 +89,13 @@ class MovableObject extends DrawableObject {
         this.nextPause = Date.now() + 2000 + Math.random() * 3000;
 
         setInterval(() => {
+
+            if (this.isDead()) return;
+
+            if (this instanceof Ikkimel && this.isHurt) return;
+
             this.patrol();
+
         }, 1000 / 60);
     }
 
@@ -124,5 +130,11 @@ class MovableObject extends DrawableObject {
             this.isPausing = false;
             this.nextPause = Date.now() + 2000 + Math.random() * 3000;
         }, 1000 + Math.random() * 2000);
+    }
+
+    takeEggHit() {
+        if (!this.isDead()) {
+            this.energy--;
+        }
     }
 }

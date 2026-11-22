@@ -9,6 +9,15 @@ class World {
         new Ikkimel(),
         new Friedrich(),
     ];
+
+    eggs = [
+        new CollectableEgg(400, 430),
+        new CollectableEgg(850, 430),
+        new CollectableEgg(1400, 430),
+        new CollectableEgg(2000, 430)
+    ];
+
+    eggCount = 0;
     backgroundObjects = [];
     ctx;
     canvas;
@@ -45,6 +54,8 @@ class World {
         setInterval(() => {
             if (!this.gameOver && !this.character.isDead()) {
                 this.checkCollisions();
+                this.checkEggCollection();
+                this.checkEggHits();
             }
 
             if (this.character.isDead() && !this.gameOver) {
@@ -58,7 +69,15 @@ class World {
     }
 
     checkThrowObjects() {
-        if (this.keyboard.D && !this.character.isDead()) {
+        if (
+            this.keyboard.D &&
+            !this.character.isDead() &&
+            !this.gameOver &&
+            this.eggCount > 0 &&
+            this.canThrow
+        ) {
+            this.canThrow = false;
+            this.eggCount--;
 
             let eggX = this.character.x + 75;
 
@@ -73,7 +92,34 @@ class World {
             );
 
             this.throwableObjects.push(egg);
+
+            setTimeout(() => {
+                this.canThrow = true;
+            }, 300);
         }
+    }
+
+    drawEggCounter() {
+        let x = this.canvas.width - 130;
+        let y = 25;
+
+        // Hintergrund
+        this.ctx.fillStyle = "rgba(20, 20, 30, 0.85)";
+        this.ctx.fillRect(x, y, 110, 45);
+
+        // Rahmen
+        this.ctx.strokeStyle = "white";
+        this.ctx.lineWidth = 2;
+        this.ctx.strokeRect(x, y, 110, 45);
+
+        // Ei
+        this.ctx.font = "25px Arial";
+        this.ctx.fillText("🥚", x + 12, y + 30);
+
+        // Anzahl
+        this.ctx.fillStyle = "#F5D46A";
+        this.ctx.font = "bold 24px Arial";
+        this.ctx.fillText("× " + this.eggCount, x + 52, y + 30);
     }
 
     removeEgg(egg) {
@@ -124,18 +170,24 @@ class World {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         this.ctx.translate(this.camera_x, 0);
+
+        
         this.addObjectsToMap(this.backgroundObjects);
 
-        this.ctx.translate(-this.camera_x, 0);
-        //space for fixed objects
-        this.addTopMap(this.statusBar);
-        this.ctx.translate(this.camera_x, 0);
-
-        this.addTopMap(this.character);
+        
         this.addObjectsToMap(this.enemies);
+        this.addObjectsToMap(this.eggs);
         this.addObjectsToMap(this.throwableObjects);
 
+        
+        this.addTopMap(this.character);
+
+        
         this.ctx.translate(-this.camera_x, 0);
+
+        
+        this.addTopMap(this.statusBar);
+        this.drawEggCounter();
 
         let self = this;
 
@@ -143,7 +195,7 @@ class World {
             self.draw();
         });
     }
-
+    
     addObjectsToMap(objects) {
         objects.forEach(o => {
             this.addTopMap(o);
@@ -155,7 +207,14 @@ class World {
             this.flipImage(mo);
         }
 
+        if (mo instanceof CollectableEgg) {
+            this.ctx.shadowColor = "#FFD700";
+            this.ctx.shadowBlur = 25;
+        }
+
         mo.draw(this.ctx);
+
+        this.ctx.shadowBlur = 0;
         mo.drawFrame(this.ctx);
 
         if (mo.otherDirection) {
@@ -210,5 +269,33 @@ class World {
         });
 
         this.level_end_x = x;
+    }
+
+    checkEggCollection() {
+        this.eggs.forEach((egg, index) => {
+
+            if (this.character.isColliding(egg)) {
+                this.eggCount++;
+                this.eggs.splice(index, 1);
+            }
+
+        });
+    }
+
+    checkEggHits() {
+        this.throwableObjects.forEach((egg) => {
+
+            this.enemies.forEach((enemy) => {
+
+                if (enemy.eggDamageable && !enemy.isDead()) {
+
+                    if (egg.isColliding(enemy) && !egg.hasHit) {
+                        egg.hasHit = true;
+                        enemy.takeEggHit();
+                        this.removeEgg(egg);
+                    }
+                }
+            });
+        });
     }
 }
