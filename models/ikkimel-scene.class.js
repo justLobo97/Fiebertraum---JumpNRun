@@ -39,8 +39,8 @@ class IkkimelScene {
 
         let speech = soundManager.sounds.ikkimelSpeech;
 
-        if (!speech || !soundEnabled) {
-            this.endDialogue();
+        if (!soundEnabled || !speech) {
+            setTimeout(() => this.endDialogue(), 6000);
             return;
         }
 
@@ -55,7 +55,7 @@ class IkkimelScene {
         };
 
         speech.play().catch(() => {
-            this.endDialogue();
+            setTimeout(() => this.endDialogue(), 6000);
         });
     }
 
@@ -70,8 +70,8 @@ class IkkimelScene {
         );
 
         if (ikkimel) {
+            ikkimel.isEnraged = true;
             ikkimel.isPausing = false;
-            ikkimel.nextPause = Date.now() + 5000;
         }
 
         this.startBossMusic();

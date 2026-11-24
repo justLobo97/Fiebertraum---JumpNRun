@@ -28,8 +28,8 @@ class IntroScene {
 
         let sound = soundManager.sounds.talahonIntro;
 
-        if (!sound || !soundEnabled) {
-            this.end();
+        if (!soundEnabled || !sound) {
+            setTimeout(() => this.end(), 5000);
             return;
         }
 
@@ -44,7 +44,7 @@ class IntroScene {
         };
 
         sound.play().catch(() => {
-            this.end();
+            setTimeout(() => this.end(), 5000);
         });
     }
 

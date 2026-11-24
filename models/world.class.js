@@ -20,6 +20,11 @@ class World {
         new CollectableEgg(1600, 430),
     ];
 
+    schnitzels = [
+        new CollectableSchnitzel(750, 425),
+        new CollectableSchnitzel(2000, 425)
+    ];
+
     eggCount = 0;
     backgroundObjects = [];
     ctx;
@@ -64,6 +69,7 @@ class World {
             if (!this.gameOver && !this.character.isDead()) {
                 this.checkCollisions();
                 this.checkEggCollection();
+                this.checkSchnitzelCollection();
                 this.checkEggHits();
                 this.introScene.checkTrigger();
                 this.ikkimelScene.checkTrigger();
@@ -76,7 +82,7 @@ class World {
                 enemy.playDeathSound();
             });
 
-            // Death-Sound von Alice
+            // Death-Sound von Character
             this.character.playDeathSound();
 
             if (this.character.isDead() && !this.gameOver) {
@@ -94,6 +100,9 @@ class World {
             this.keyboard.D &&
             !this.character.isDead() &&
             !this.gameOver &&
+            !this.introScene.active &&
+            !this.ikkimelScene.active &&
+            !this.bossScene.active &&
             this.eggCount > 0 &&
             this.canThrow
         ) {
@@ -189,7 +198,9 @@ class World {
 
 
         this.addObjectsToMap(this.enemies);
-        this.addObjectsToMap(this.eggs);
+        this.addObjectsToMap(this.eggs.filter(egg => !egg.collected));
+        this.addObjectsToMap(
+        this.schnitzels.filter(schnitzel => !schnitzel.collected));
         this.addObjectsToMap(this.throwableObjects);
 
 
@@ -287,13 +298,22 @@ class World {
     }
 
     checkEggCollection() {
-        this.eggs.forEach((egg, index) => {
+        this.eggs.forEach((egg) => {
+
+            if (egg.collected) return;
 
             if (this.character.isColliding(egg)) {
                 this.eggCount++;
-                this.eggs.splice(index, 1);
-            }
+                egg.collected = true;
 
+                if (egg.respawnsLeft > 0) {
+                    egg.respawnsLeft--;
+
+                    setTimeout(() => {
+                        egg.collected = false;
+                    }, 15000);
+                }
+            }
         });
     }
 
@@ -312,6 +332,20 @@ class World {
                     }
                 }
             });
+        });
+    }
+
+    checkSchnitzelCollection() {
+        this.schnitzels.forEach(schnitzel => {
+
+            if (schnitzel.collected) return;
+
+            if (this.character.isColliding(schnitzel)) {
+                schnitzel.collected = true;
+
+                this.character.energy = 100;
+                this.statusBar.setPercentage(100);
+            }
         });
     }
 }

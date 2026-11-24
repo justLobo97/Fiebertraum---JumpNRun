@@ -8,12 +8,6 @@ class MovableObject extends DrawableObject {
     deathSound = null;
     deathSoundPlayed = false;
 
-    offset = {
-        top: 0,
-        bottom: 0,
-        left: 0,
-        right: 0
-    };
 
     applyGravity() {
         setInterval(() => {
@@ -95,7 +89,7 @@ class MovableObject extends DrawableObject {
 
             } else if (this instanceof Ikkimel && this.isHurt) {
 
-                this.playAnimation(this.IMAGES_HURT);
+                return;
 
             } else if (
                 !world?.introScene?.finished ||
@@ -103,6 +97,10 @@ class MovableObject extends DrawableObject {
             ) {
 
                 this.playAnimation(this.IMAGES_IDLE);
+
+            } else if (this instanceof Ikkimel && this.isEnraged) {
+
+                this.playAnimation(this.IMAGES_ENRAGED);
 
             } else if (this.isPausing) {
 

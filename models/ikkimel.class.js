@@ -4,9 +4,9 @@ class Ikkimel extends MovableObject {
     width = 150;
     y = 320;
     energy = 6;
-    patrolSpeed = 2.0;
+    speed = 2.0;
     eggDamageable = true;
-
+    isEnraged = false;
 
     IMAGES_IDLE = [
         "./assets/ikkimel/idle/idle_00.png",
@@ -23,7 +23,7 @@ class Ikkimel extends MovableObject {
         "./assets/ikkimel/walk/walk_00.png",
         "./assets/ikkimel/walk/walk_01.png",
         "./assets/ikkimel/walk/walk_02.png",
-        "./assets/ikkimel/walk/walk_03.png",
+        "./assets/ikkimel/walk/walk_03.png"
     ];
 
     IMAGES_DEAD = [
@@ -33,8 +33,14 @@ class Ikkimel extends MovableObject {
         "./assets/ikkimel/ko/ko_02.png",
         "./assets/ikkimel/ko/ko_03.png",
         "./assets/ikkimel/ko/ko_04.png",
-        "./assets/ikkimel/ko/ko_05.png",
+        "./assets/ikkimel/ko/ko_05.png"
+    ];
 
+    IMAGES_ENRAGED = [
+        "./assets/ikkimel/rage/enrage_00.png",
+        "./assets/ikkimel/rage/enrage_01.png",
+        "./assets/ikkimel/rage/enrage_02.png",
+        "./assets/ikkimel/rage/enrage_03.png"
     ];
 
     deathAnimationIndex = 0;
@@ -48,22 +54,60 @@ class Ikkimel extends MovableObject {
     };
 
     constructor() {
-        super().loadImage("./assets/ikkimel/idle/idle_00.png");
+        super();
+
+        this.loadImage(this.IMAGES_IDLE[0]);
         this.loadImages(this.IMAGES_IDLE);
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_HURT);
         this.loadImages(this.IMAGES_DEAD);
-
+        this.loadImages(this.IMAGES_ENRAGED);
 
         this.x = 1300;
 
-        this.startPatrol();
+        this.startIkkimelPatrol();
         this.animateEnemy();
+    }
+
+    startIkkimelPatrol() {
+        this.startX = this.x;
+        this.patrolDistance = 180;
+        this.otherDirection = false;
+
+        setInterval(() => {
+            if (this.isDead()) return;
+            if (!world?.introScene?.finished) return;
+            if (world?.ikkimelScene?.active) return;
+
+            if (this.x >= this.startX + this.patrolDistance) {
+                this.otherDirection = true;
+            }
+
+            if (this.x <= this.startX - this.patrolDistance) {
+                this.otherDirection = false;
+            }
+
+            if (this.otherDirection) {
+                this.moveLeft();
+            } else {
+                this.moveRight();
+            }
+
+        }, 1000 / 60);
     }
 
     takeEggHit() {
         if (this.isDead()) return;
 
         this.energy--;
+
+        if (this.isDead()) return;
+
+        this.isHurt = true;
+        this.img = this.imageCache[this.IMAGES_HURT[0]];
+
+        setTimeout(() => {
+            this.isHurt = false;
+        }, 50);
     }
 }
