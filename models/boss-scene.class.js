@@ -46,6 +46,7 @@ class BossScene {
             );
 
             if (friedrich) {
+                soundManager.play("swoosh");
                 friedrich.escapeRight();
             }
 

@@ -167,9 +167,12 @@ class Character extends MovableObject {
             this.world.camera_x = leftBorder - this.x;
         }
 
-        this.world.camera_x = Math.max(
-            this.world.canvas.width - this.world.level_end_x,
-            Math.min(0, this.world.camera_x)
+        this.world.camera_x = Math.min(
+            0,
+            Math.max(
+                this.world.canvas.width - this.world.level_end_x,
+                this.world.camera_x
+            )
         );
     }
 

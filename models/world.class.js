@@ -25,6 +25,7 @@ class World {
         new CollectableSchnitzel(2000, 425)
     ];
 
+    currentLevel = 1;
     eggCount = 0;
     backgroundObjects = [];
     ctx;
@@ -50,6 +51,7 @@ class World {
         this.bossScene = new BossScene(this);
         this.introScene = new IntroScene(this);
         this.ikkimelScene = new IkkimelScene(this);
+        this.endbossFight = new EndbossFight(this);
 
         this.draw();
         this.run();
@@ -75,6 +77,7 @@ class World {
                 this.ikkimelScene.checkTrigger();
                 this.ikkimelScene.checkBossDefeated();
                 this.bossScene.checkTrigger();
+                this.checkLevelTransition();
             }
 
             // Death-Sounds der Gegner
@@ -200,7 +203,7 @@ class World {
         this.addObjectsToMap(this.enemies);
         this.addObjectsToMap(this.eggs.filter(egg => !egg.collected));
         this.addObjectsToMap(
-        this.schnitzels.filter(schnitzel => !schnitzel.collected));
+            this.schnitzels.filter(schnitzel => !schnitzel.collected));
         this.addObjectsToMap(this.throwableObjects);
 
 
@@ -208,6 +211,7 @@ class World {
 
 
         this.ctx.translate(-this.camera_x, 0);
+        this.endbossFight.draw(this.ctx);
 
 
         this.addTopMap(this.statusBar);
@@ -348,4 +352,17 @@ class World {
             }
         });
     }
+
+    checkLevelTransition() {
+        if (
+            this.currentLevel === 1 &&
+            this.level_end_x > 0 &&
+            this.bossScene.started &&
+            !this.bossScene.active &&
+            this.character.x + this.character.width >= this.level_end_x - 50
+        ) {
+            this.endbossFight.start();
+        }
+    }
+
 }
