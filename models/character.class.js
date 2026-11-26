@@ -63,7 +63,8 @@ class Character extends MovableObject {
                 this.world.gameOver ||
                 this.world.bossScene?.active ||
                 this.world.introScene?.active ||
-                this.world.ikkimelScene?.active
+                this.world.ikkimelScene?.active ||
+                this.world.endbossFight?.transition?.active
             ) {
                 return;
             }
@@ -123,6 +124,7 @@ class Character extends MovableObject {
                 !this.world.bossScene?.active &&
                 !this.world.introScene?.active &&
                 !this.world.ikkimelScene?.active &&
+                !this.world.endbossFight?.transition?.active &&
                 (this.world.keyboard.RIGHT || this.world.keyboard.LEFT)
             ) {
                 this.playAnimation(this.IMAGES_WALKING);
@@ -143,7 +145,8 @@ class Character extends MovableObject {
             !this.world.gameOver &&
             !this.world.bossScene?.active &&
             !this.world.introScene?.active &&
-            !this.world.ikkimelScene?.active
+            !this.world.ikkimelScene?.active &&
+            !this.world.endbossFight?.transition?.active
         );
 
         if (isWalking) {
@@ -157,7 +160,7 @@ class Character extends MovableObject {
         let screenX = this.x + this.world.camera_x;
 
         let rightBorder = this.world.canvas.width - this.width - 200;
-        let leftBorder = 0;
+        let leftBorder = 200;
 
         if (screenX > rightBorder) {
             this.world.camera_x = rightBorder - this.x;

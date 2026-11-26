@@ -111,6 +111,7 @@ class World {
             !this.introScene.active &&
             !this.ikkimelScene.active &&
             !this.bossScene.active &&
+            !this.endbossFight?.transition?.active &&
             this.eggCount > 0 &&
             this.canThrow
         ) {
@@ -162,6 +163,8 @@ class World {
 
 
     checkCollisions() {
+        if (this.endbossFight?.transition?.active) return;
+
         this.enemies.forEach((enemy) => {
 
             if (enemy.isDead()) {
@@ -314,6 +317,7 @@ class World {
 
             if (this.character.isColliding(egg)) {
                 this.eggCount++;
+                soundManager.play("eggCollect");
                 egg.collected = true;
 
                 if (egg.respawnsLeft > 0) {
@@ -354,6 +358,7 @@ class World {
                 schnitzel.collected = true;
 
                 this.character.energy = 100;
+                soundManager.play("schnitzelCollect");
                 this.statusBar.setPercentage(100);
             }
         });
