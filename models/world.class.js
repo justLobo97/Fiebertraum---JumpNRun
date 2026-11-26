@@ -59,6 +59,10 @@ class World {
 
     setWorld() {
         this.character.world = this;
+
+        this.enemies.forEach(enemy => {
+            enemy.world = this;
+        });
     }
 
     showGameOver() {
@@ -78,6 +82,7 @@ class World {
                 this.ikkimelScene.checkBossDefeated();
                 this.bossScene.checkTrigger();
                 this.checkLevelTransition();
+                this.endbossFight.update();
             }
 
             // Death-Sounds der Gegner
@@ -134,8 +139,8 @@ class World {
     }
 
     drawEggCounter() {
-        let x = this.canvas.width - 130;
-        let y = 25;
+        let x = this.canvas.width / 2 - 55;
+        let y = 32;
 
         // Ei-Symbol
         this.ctx.font = "30px Arial";
@@ -205,6 +210,7 @@ class World {
         this.addObjectsToMap(
             this.schnitzels.filter(schnitzel => !schnitzel.collected));
         this.addObjectsToMap(this.throwableObjects);
+        this.addObjectsToMap(this.endbossFight.projectiles);
 
 
         this.addTopMap(this.character);

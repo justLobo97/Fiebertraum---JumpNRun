@@ -2,8 +2,13 @@ class EndbossFight {
 
     world;
     rain;
+    boss;
     active = false;
     finished = false;
+    projectiles = [];
+    lastAttack = 0;
+    attackInterval = 3000;
+    bossHealthBar;
 
     constructor(world) {
         this.world = world;
@@ -19,7 +24,9 @@ class EndbossFight {
         this.clearWorld();
         this.resetCharacter();
         this.loadArena();
+        this.spawnBoss();
         this.changeMusic();
+        this.lastAttack = Date.now();
     }
 
     clearWorld() {
@@ -70,5 +77,76 @@ class EndbossFight {
 
         this.rain.update();
         this.rain.draw(ctx);
+
+        this.drawBossHealthBar(ctx);
+    }
+
+    spawnBoss() {
+        this.boss = new Endboss();
+        this.boss.world = this.world;
+
+        this.world.enemies.push(this.boss);
+
+        this.bossHealthBar = new UnitFrame(
+            "Friedrich",
+            this.boss.maxEnergy,
+            "red",
+            "./assets/hud/friedrich_portrait.png",
+            true
+        );
+
+        this.bossHealthBar.x = this.world.canvas.width - 281;
+        this.bossHealthBar.y = 10;
+    }
+
+    drawBossHealthBar(ctx) {
+        if (!this.boss || !this.bossHealthBar) return;
+
+        this.bossHealthBar.setEnergy(this.boss.energy);
+        this.bossHealthBar.draw(ctx);
+    }
+
+    update() {
+        if (!this.active || !this.boss) return;
+        if (this.boss.isDead() || this.world.gameOver) return;
+
+        if (Date.now() - this.lastAttack >= this.attackInterval) {
+            this.throwBriefcase();
+            this.lastAttack = Date.now();
+        }
+
+        this.updateProjectiles();
+    }
+
+    throwBriefcase() {
+        this.boss.throwAnimation(() => {
+
+            let projectile = new BossProjectile(
+                this.boss.x,
+                this.boss.y + 80
+            );
+
+            this.projectiles.push(projectile);
+        });
+    }
+
+    updateProjectiles() {
+        this.projectiles = this.projectiles.filter(projectile => {
+
+            projectile.update();
+
+            if (projectile.isColliding(this.world.character)) {
+
+                this.world.character.hit(10);
+
+                this.world.statusBar.setPercentage(
+                    this.world.character.energy
+                );
+
+                return false;
+            }
+
+            return projectile.x + projectile.width > 0;
+        });
     }
 }

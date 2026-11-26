@@ -3,10 +3,19 @@ class Ikkimel extends MovableObject {
     height = 150;
     width = 150;
     y = 320;
-    energy = 6;
+    energy = 10;
+    maxEnergy = 10;
     speed = 2.0;
     eggDamageable = true;
     isEnraged = false;
+
+    healthBar = new UnitFrame(
+        "Ikkimel",
+        this.maxEnergy,
+        "red",
+        "./assets/hud/ikkimel_portrait.png",
+        true
+    );
 
     IMAGES_IDLE = [
         "./assets/ikkimel/idle/idle_00.png",
@@ -109,5 +118,15 @@ class Ikkimel extends MovableObject {
         setTimeout(() => {
             this.isHurt = false;
         }, 50);
+    }
+
+    drawHealthBar(ctx) {
+        if (this.isDead()) return;
+
+        this.healthBar.x = ctx.canvas.width - 281;
+        this.healthBar.y = 10;
+
+        this.healthBar.setEnergy(this.energy);
+        this.healthBar.draw(ctx);
     }
 }

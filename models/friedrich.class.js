@@ -44,7 +44,7 @@ class Friedrich extends MovableObject {
         this.isPausing = false;
 
         const escapeInterval = setInterval(() => {
-            if (this.isDead()) {
+            if (this.isDead() || this.world.currentLevel !== 1) {
                 clearInterval(escapeInterval);
                 return;
             }

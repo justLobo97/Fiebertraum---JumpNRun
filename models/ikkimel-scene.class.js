@@ -102,6 +102,8 @@ class IkkimelScene {
     }
 
     draw(ctx) {
+        this.drawBossHealthBar(ctx);
+
         if (!this.active) return;
 
         ctx.save();
@@ -134,5 +136,18 @@ class IkkimelScene {
         });
 
         ctx.restore();
+    }
+
+    drawBossHealthBar(ctx) {
+        if (!this.finished) return;
+        if (this.world.currentLevel !== 1) return;
+
+        let ikkimel = this.world.enemies.find(
+            enemy => enemy instanceof Ikkimel
+        );
+
+        if (!ikkimel || ikkimel.isDead()) return;
+
+        ikkimel.drawHealthBar(ctx);
     }
 }
