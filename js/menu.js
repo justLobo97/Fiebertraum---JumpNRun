@@ -11,7 +11,7 @@ function startGame() {
     init();
     initTouchControls();
 
-    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
+    if (window.matchMedia("(max-width: 1366px) and (hover: none) and (pointer: coarse)").matches) {
         document.getElementById("touch-controls").classList.remove("hidden");
     }
 
@@ -30,6 +30,7 @@ function showMenuPage(page) {
 function backToMenu() {
     document.getElementById("controls").classList.add("hidden");
     document.getElementById("about").classList.add("hidden");
+    document.getElementById("impressum").classList.add("hidden");
     document.getElementById("menu-buttons").classList.remove("hidden");
 }
 

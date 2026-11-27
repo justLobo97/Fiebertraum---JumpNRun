@@ -48,7 +48,7 @@
     box-shadow: 1px 1px 0 #080808;
 }
 
-@media (hover: none) and (pointer: coarse) {
+@media (max-width: 1366px) and (hover: none) and (pointer: coarse) {
     #touch-controls {
         display: flex;
     }
@@ -115,7 +115,7 @@
     }
 }
 
-@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+@media (max-width: 1366px) and (orientation: portrait) and (hover: none) and (pointer: coarse) {
     #rotate-screen {
         display: flex;
     }

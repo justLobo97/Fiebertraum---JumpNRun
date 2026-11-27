@@ -10,7 +10,7 @@
 
     <script src="./models/core/drawable.object.class.js"></script>
     <script src="./models/core/movable-object.class.js"></script>
-    <script src="./models/characters/enemy.class.js"></script>pt
+    <script src="./models/characters/enemy.class.js"></script>
     <script src="./models/core/background-object.class.js"></script>
     <script src="./models/core/sound-manager.class.js"></script>
     <script src="./models/core/keyboard.class.js"></script>
@@ -105,6 +105,7 @@
                         <button onclick="showMenuPage('controls')">CONTROLS</button>
                         <button onclick="showMenuPage('about')">ABOUT</button>
                         <button id="sound-button" onclick="toggleSound()">SOUND: ON</button>
+                        <button onclick="showMenuPage('impressum')">IMPRESSUM</button>
                     </div>
 
                     <div id="controls" class="menu-page hidden">
@@ -121,6 +122,34 @@
                         <p>Mit diesem Projekt wird keinerlei politischer Bezug genommen, es dient lediglich zu
                             Unterhaltungszwecken.</p>
                         <p>TIPP: BENUTZE EIER NUR FÜR BOSSE</p>
+                        <button onclick="backToMenu()">BACK</button>
+                    </div>
+
+                    <div id="impressum" class="menu-page hidden">
+                        <h2>IMPRESSUM</h2>
+
+                        <div class="impressum-content">
+                            <p>
+                                Vorname Nachname<br>
+                                Musterstraße 1<br>
+                                12345 Musterstadt<br>
+                                Deutschland
+                            </p>
+
+                            <p>
+                                <strong>Kontakt</strong><br>
+                                <a href="mailto:mail@beispiel.de">
+                                    mail@beispiel.de
+                                </a>
+                            </p>
+
+                            <p>
+                                FIEBERTRAUM ist ein satirisches Videospiel.
+                                Die dargestellten Handlungen und Ereignisse
+                                sind fiktiv und dienen der Unterhaltung.
+                            </p>
+                        </div>
+
                         <button onclick="backToMenu()">BACK</button>
                     </div>
 
