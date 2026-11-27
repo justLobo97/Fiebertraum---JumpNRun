@@ -15,8 +15,6 @@ class Endboss extends MovableObject {
     transitionSpeed = 4;
     rageSpeed = 5;
     deathStarted = false;
-    deathAnimationIndex = 0;
-    deathAnimationFinished = false;
     hurtUntil = 0;
 
     offset = {
@@ -76,13 +74,21 @@ class Endboss extends MovableObject {
         const animationInterval = setInterval(() => {
 
             if (this.isDead()) {
-                this.playDeathAnimation(animationInterval);
+                this.playDeathAnimation();
+
+                if (this.deathAnimationFinished) {
+                    clearInterval(animationInterval);
+                }
+
             } else if (this.isHurt()) {
                 this.playAnimation(this.IMAGES_HURT);
+
             } else if (this.isThrowing) {
                 return;
+
             } else if (this.isWalking) {
                 this.playAnimation(this.IMAGES_WALKING);
+
             } else {
                 this.playAnimation(this.IMAGES_IDLE);
             }
@@ -167,7 +173,8 @@ class Endboss extends MovableObject {
     }
 
     takeEggHit() {
-        this.energy = Math.max(0, this.energy - 1);
+        super.takeEggHit();
+
         this.hurtUntil = Date.now() + 150;
         this.img = this.imageCache[this.IMAGES_HURT[0]];
     }

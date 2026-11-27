@@ -7,9 +7,7 @@ class Ikkimel extends Enemy {
     maxEnergy = 10;
     speed = 2.0;
     eggDamageable = true;
-    isEnraged = false;
-    deathAnimationIndex = 0;
-    isTakingDamage = false;
+    patrolWithPauses = false;
 
     healthBar = new UnitFrame(
         "Ikkimel",
@@ -82,25 +80,13 @@ class Ikkimel extends Enemy {
         this.patrolDistance = 180;
         this.otherDirection = false;
 
-        let patrolInterval = setInterval(() => {
-
-            if (this.isDead()) {
-                clearInterval(patrolInterval);
-                return;
-            }
-
-            if (!world?.introScene?.finished) return;
-            if (world?.ikkimelScene?.active) return;
-
-            this.moveAlongPatrol();
-
-        }, 1000 / 60);
+        this.startPatrolInterval();
     }
 
     takeEggHit() {
         if (this.isDead()) return;
 
-        this.energy--;
+        super.takeEggHit();
 
         if (this.isDead()) return;
 
@@ -124,6 +110,6 @@ class Ikkimel extends Enemy {
 
     shouldPlayIdle() {
         return super.shouldPlayIdle() ||
-            world?.ikkimelScene?.active;
+            this.world?.ikkimelScene?.active;
     }
 }

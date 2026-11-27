@@ -73,7 +73,7 @@
 .menu-content button:hover {
     background: var(--color-red);
     color: #ffffff;
-    transform: translateX(5px);
+    transform: scale(1.04);
 }
 
 .menu-content button:focus-visible {

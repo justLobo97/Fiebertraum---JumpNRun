@@ -38,13 +38,17 @@
     -webkit-touch-callout: none;
 }
 
+#touch-controls.hidden {
+    display: none;
+}
+
 #touch-controls button.pressed {
     background: var(--color-red);
     transform: translateY(3px);
     box-shadow: 1px 1px 0 #080808;
 }
 
-@media (any-pointer: coarse) {
+@media (hover: none) and (pointer: coarse) {
     #touch-controls {
         display: flex;
     }
@@ -95,6 +99,7 @@
 }
 
 @keyframes rotatePhone {
+
     0%,
     20% {
         transform: rotate(0deg);
@@ -110,7 +115,7 @@
     }
 }
 
-@media (orientation: portrait) and (any-pointer: coarse) {
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
     #rotate-screen {
         display: flex;
     }

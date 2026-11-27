@@ -3,6 +3,7 @@ class Enemy extends MovableObject {
     startX;
     patrolSpeed;
     patrolDistance;
+    patrolWithPauses = true;
     isPausing = false;
     nextPause = 0;
     isTakingDamage = false;
@@ -13,10 +14,9 @@ class Enemy extends MovableObject {
         let animation = setInterval(() => {
 
             if (this.isDead()) {
-                if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
-                    this.loadImage(this.IMAGES_DEAD[this.deathAnimationIndex]);
-                    this.deathAnimationIndex++;
-                } else {
+                this.playDeathAnimation();
+
+                if (this.deathAnimationFinished) {
                     clearInterval(animation);
                 }
 
@@ -43,6 +43,10 @@ class Enemy extends MovableObject {
         this.otherDirection = faceLeft || Math.random() < 0.5;
         this.nextPause = Date.now() + 2000 + Math.random() * 3000;
 
+        this.startPatrolInterval();
+    }
+
+    startPatrolInterval() {
         let patrolInterval = setInterval(() => {
 
             if (this.isDead()) {
@@ -50,8 +54,8 @@ class Enemy extends MovableObject {
                 return;
             }
 
-            if (!world?.introScene?.finished) return;
-            if (world?.ikkimelScene?.active) return;
+            if (!this.world?.introScene?.finished) return;
+            if (this.world?.ikkimelScene?.active) return;
 
             this.patrol();
 
@@ -61,14 +65,13 @@ class Enemy extends MovableObject {
     patrol() {
         if (this.isDead() || this.isPausing) return;
 
-        if (Date.now() >= this.nextPause) {
+        if (this.patrolWithPauses && Date.now() >= this.nextPause) {
             this.pausePatrol();
             return;
         }
 
         this.moveAlongPatrol();
     }
-
     moveAlongPatrol() {
         if (this.x >= this.startX + this.patrolDistance) {
             this.otherDirection = true;
@@ -95,6 +98,6 @@ class Enemy extends MovableObject {
     }
 
     shouldPlayIdle() {
-        return !world?.introScene?.finished || this.isPausing;
+        return !this.world?.introScene?.finished || this.isPausing;
     }
 }

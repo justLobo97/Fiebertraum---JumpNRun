@@ -1,5 +1,6 @@
 class MovableObject extends DrawableObject {
 
+    world;
     speed = 0.15;
     otherDirection = false;
     speedY = 0;
@@ -7,9 +8,8 @@ class MovableObject extends DrawableObject {
     energy = 100;
     lastHit = 0;
     deathSoundPlayed = false;
-
-
-    // ANIMATIONS
+    deathAnimationIndex = 0;
+    deathAnimationFinished = false;
 
     playAnimation(images) {
         let i = this.currentImage % images.length;
@@ -19,8 +19,16 @@ class MovableObject extends DrawableObject {
         this.currentImage++;
     }
 
+    playDeathAnimation() {
+        if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
+            let path = this.IMAGES_DEAD[this.deathAnimationIndex];
 
-    // MOVEMENT
+            this.img = this.imageCache[path];
+            this.deathAnimationIndex++;
+        } else {
+            this.deathAnimationFinished = true;
+        }
+    }
 
     moveRight() {
         this.x += this.speed;
@@ -31,9 +39,6 @@ class MovableObject extends DrawableObject {
         this.x -= this.speed;
         this.otherDirection = true;
     }
-
-
-    // PHYSICS
 
     applyGravity() {
         setInterval(() => {
@@ -56,9 +61,6 @@ class MovableObject extends DrawableObject {
         return this.y < 350;
     }
 
-
-    // COLLISIONS
-
     isColliding(otherObject) {
         return (
             this.x + this.width - this.offset.right >
@@ -75,22 +77,14 @@ class MovableObject extends DrawableObject {
         );
     }
 
-
-    // DAMAGE
-
     hit(damage = 5) {
         this.energy = Math.max(0, this.energy - damage);
         this.lastHit = Date.now();
     }
 
     takeEggHit() {
-        if (!this.isDead()) {
-            this.energy--;
-        }
+        this.energy = Math.max(0, this.energy - 1);
     }
-
-
-    // SOUNDS
 
     playDeathSound() {
         if (this.isDead() && !this.deathSoundPlayed && this.deathSoundName) {
@@ -98,9 +92,6 @@ class MovableObject extends DrawableObject {
             soundManager.play(this.deathSoundName);
         }
     }
-
-
-    // STATE CHECKS
 
     isDead() {
         return this.energy === 0;

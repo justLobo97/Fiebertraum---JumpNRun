@@ -152,7 +152,8 @@ class World {
         let egg = new ThrowableObject(
             eggX,
             this.character.y + 45,
-            this.character.otherDirection
+            this.character.otherDirection,
+            this
         );
 
         this.throwableObjects.push(egg);

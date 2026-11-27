@@ -11,7 +11,9 @@ function startGame() {
     init();
     initTouchControls();
 
-    document.getElementById("touch-controls").classList.remove("hidden");
+    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
+        document.getElementById("touch-controls").classList.remove("hidden");
+    }
 
     soundManager.playLoop("backgroundMusic");
 }

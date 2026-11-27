@@ -1,8 +1,6 @@
 class Character extends MovableObject {
 
-    world;
     speed = 10;
-    deathAnimationIndex = 0;
     wasInAir = false;
 
     offset = {
@@ -84,16 +82,6 @@ class Character extends MovableObject {
 
         }, 100);
     }
-
-    playDeathAnimation() {
-        if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
-            this.loadImage(this.IMAGES_DEAD[this.deathAnimationIndex]);
-            this.deathAnimationIndex++;
-        }
-    }
-
-
-    // MOVEMENT
 
     animateMovement() {
         setInterval(() => {

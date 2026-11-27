@@ -10,7 +10,7 @@ class ThrowableObject extends MovableObject {
     hasHit = false;
     hasHitGround = false;
 
-    constructor(x, y, otherDirection) {
+    constructor(x, y, otherDirection, world) {
         super();
 
         this.loadImage("./assets/egg.png");
@@ -18,6 +18,7 @@ class ThrowableObject extends MovableObject {
         this.x = x;
         this.y = y;
         this.otherDirection = otherDirection;
+        this.world = world;
 
         this.throw();
     }
@@ -45,7 +46,7 @@ class ThrowableObject extends MovableObject {
 
                 soundManager.play("eggHit");
                 clearInterval(throwInterval);
-                world.removeEgg(this);
+                this.world.removeEgg(this);
             }
 
         }, 40);

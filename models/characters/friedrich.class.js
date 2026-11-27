@@ -1,6 +1,5 @@
 class Friedrich extends MovableObject {
 
-    world;
     height = 200;
     width = 200;
     y = 270;
