@@ -1,0 +1,98 @@
+@media (max-width: 1050px) {
+    body {
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding: 10px;
+    }
+
+    .game-container {
+        flex-shrink: 0;
+        width: 100%;
+        padding: 10px;
+        box-shadow: none;
+    }
+
+    .game-header {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .game-title {
+        font-size: clamp(30px, 7vw, 68px);
+    }
+
+    .canvas-wrapper {
+        width: 100%;
+    }
+
+    #canvas {
+        width: 100%;
+        height: auto;
+    }
+
+    .menu-content button {
+        font-size: clamp(12px, 2.5vw, 22px);
+        padding: 8px;
+    }
+
+    .menu-buttons {
+        gap: 8px;
+    }
+
+    .menu-page h2 {
+        font-size: clamp(20px, 4vw, 48px);
+        margin-bottom: 10px;
+    }
+
+    .menu-page p {
+        font-size: clamp(11px, 2vw, 20px);
+        margin: 5px 0;
+    }
+
+    .victory-heading h1 {
+        font-size: clamp(35px, 10vw, 110px);
+    }
+
+    .victory-content h2 {
+        font-size: clamp(12px, 3vw, 25px);
+        margin: 12px 0 5px;
+    }
+
+    .victory-content p {
+        font-size: clamp(10px, 2vw, 16px);
+    }
+
+    .victory-content .menu-buttons {
+        width: 80%;
+        margin: 12px auto 0;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+    body {
+        padding: 0;
+        background: #080808;
+    }
+
+    .game-header {
+        display: none;
+    }
+
+    .game-container {
+        padding: 0;
+        border: none;
+        background: transparent;
+        width: 100%;
+    }
+
+    .canvas-wrapper {
+        width: min(100vw, calc(100dvh * 16 / 9));
+        border: none;
+        box-shadow: none;
+    }
+
+    #canvas {
+        width: 100%;
+        height: auto;
+    }
+}

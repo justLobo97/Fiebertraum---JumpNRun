@@ -5,7 +5,6 @@ class MovableObject extends DrawableObject {
     acceleration = 1;
     energy = 100;
     lastHit = 0;
-    deathSound = null;
     deathSoundPlayed = false;
 
 
@@ -123,11 +122,11 @@ class MovableObject extends DrawableObject {
         }, 200);
     }
 
-    startPatrol() {
+    startPatrol(faceLeft = false) {
         this.startX = this.x;
         this.speed = this.patrolSpeed ?? (0.3 + Math.random() * 0.4);
         this.patrolDistance = 80 + Math.random() * 120;
-        this.otherDirection = this instanceof Talahon1
+        this.otherDirection = faceLeft
             ? true
             : Math.random() < 0.5;
 

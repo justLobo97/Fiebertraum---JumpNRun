@@ -71,4 +71,26 @@ class SoundManager {
         sound.pause();
         sound.currentTime = 0;
     }
+    playSpeech(soundName, onFinished, fallbackTime, volume) {
+        let sound = this.sounds[soundName];
+        let finished = false;
+
+        function finish() {
+            if (finished) return;
+            finished = true;
+            onFinished();
+        }
+
+        if (!soundEnabled || !sound) {
+            setTimeout(finish, fallbackTime);
+            return;
+        }
+
+        if (volume !== undefined) sound.volume = volume;
+        sound.loop = false;
+        sound.currentTime = 0;
+        sound.onended = finish;
+        sound.onerror = finish;
+        sound.play().catch(() => setTimeout(finish, fallbackTime));
+    }
 }

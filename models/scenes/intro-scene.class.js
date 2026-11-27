@@ -27,26 +27,7 @@ class IntroScene {
         this.started = true;
         this.active = true;
 
-        let sound = soundManager.sounds.talahonIntro;
-
-        if (!soundEnabled || !sound) {
-            setTimeout(() => this.end(), 5000);
-            return;
-        }
-
-        sound.currentTime = 0;
-
-        sound.onended = () => {
-            this.end();
-        };
-
-        sound.onerror = () => {
-            this.end();
-        };
-
-        sound.play().catch(() => {
-            setTimeout(() => this.end(), 5000);
-        });
+        soundManager.playSpeech("talahonIntro", () => this.end(), 5000);
     }
 
     end() {

@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Roboto+Condensed:wght@400;600;700&display=swap');
+
+:root {
+    --color-red: #b83232;
+    --color-cream: #f5f1e8;
+    --color-dark: #171717;
+    --color-panel: #c1c0b9;
+    --font-heading: 'Bangers', cursive;
+    --font-body: 'Roboto Condensed', sans-serif;
+}
+
+/* ========================================
+   1. GRUNDEINSTELLUNGEN
+======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    padding: 40px 20px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #777b7d;
+    background-image: url("../assets/img/background-landing.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    font-family: var(--font-body);
+    color: var(--color-dark);
+}
+
+.hidden {
+    display: none !important;
+}

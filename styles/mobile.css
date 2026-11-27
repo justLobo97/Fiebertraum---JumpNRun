@@ -1,0 +1,121 @@
+#touch-controls {
+    display: none;
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+
+    justify-content: space-between;
+
+    z-index: 8;
+    pointer-events: none;
+}
+
+.touch-movement,
+.touch-actions {
+    display: flex;
+    gap: 12px;
+}
+
+#touch-controls button {
+    width: clamp(42px, 8vw, 75px);
+    height: clamp(42px, 8vw, 75px);
+
+    background: rgba(23, 23, 23, 0.65);
+    border: 3px solid var(--color-red);
+    border-radius: 6px;
+
+    color: var(--color-cream);
+    font-size: 30px;
+    font-weight: bold;
+
+    box-shadow: 4px 4px 0 #080808;
+
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+#touch-controls button.pressed {
+    background: var(--color-red);
+    transform: translateY(3px);
+    box-shadow: 1px 1px 0 #080808;
+}
+
+@media (any-pointer: coarse) {
+    #touch-controls {
+        display: flex;
+    }
+}
+
+#rotate-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    background: #111111;
+    color: var(--color-cream);
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+    padding: 25px;
+    font-family: var(--font-heading);
+}
+
+#rotate-screen h1 {
+    font-size: 52px;
+    color: var(--color-red);
+    letter-spacing: 4px;
+    text-shadow: 4px 4px 0 #000;
+}
+
+#rotate-screen h2 {
+    font-size: 32px;
+    letter-spacing: 3px;
+}
+
+#rotate-screen p {
+    font-size: 18px;
+    color: #aaaaaa;
+    letter-spacing: 2px;
+    max-width: 300px;
+}
+
+.rotate-icon {
+    font-size: 80px;
+    margin: 35px 0;
+
+    animation: rotatePhone 2.5s ease-in-out infinite;
+}
+
+@keyframes rotatePhone {
+    0%,
+    20% {
+        transform: rotate(0deg);
+    }
+
+    60%,
+    85% {
+        transform: rotate(-90deg);
+    }
+
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+@media (orientation: portrait) and (any-pointer: coarse) {
+    #rotate-screen {
+        display: flex;
+    }
+
+    body {
+        overflow: hidden;
+    }
+}

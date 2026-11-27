@@ -1,0 +1,80 @@
+#victory-screen {
+    z-index: 100;
+
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.35),
+            rgba(0, 0, 0, 0.65)),
+        url("../assets/hintergrund/FIEBERTRAUM_Endboss_Reichstag_3840x1080.png");
+
+    animation: victoryFadeIn 2s ease forwards;
+}
+
+.victory-content {
+    width: 580px;
+}
+
+.victory-heading {
+    padding: 15px 25px;
+
+    background: var(--color-red);
+    border: 5px solid var(--color-dark);
+    border-radius: 4px;
+
+    transform: rotate(-3deg);
+    box-shadow: 9px 9px 0 var(--color-dark);
+}
+
+.victory-heading h1 {
+    margin: 0;
+
+    font-family: var(--font-heading);
+    font-size: 110px;
+    font-weight: 400;
+    letter-spacing: 8px;
+
+    color: var(--color-cream);
+
+    -webkit-text-stroke: 2px var(--color-dark);
+    text-shadow: 6px 6px 0 var(--color-dark);
+}
+
+.victory-content h2 {
+    margin: 35px 0 10px;
+
+    font-size: 25px;
+    letter-spacing: 5px;
+    color: var(--color-cream);
+}
+
+.victory-content p {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 3px;
+
+    color: var(--color-panel);
+}
+
+.victory-content .menu-buttons {
+    width: 350px;
+    margin: 35px auto 0;
+}
+
+.victory-indicator {
+    right: 25px;
+
+    font-size: 14px;
+}
+
+@keyframes victoryFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+#game-over {
+    background-image: url("../assets/gameover.gif");
+}

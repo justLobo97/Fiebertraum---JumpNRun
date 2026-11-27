@@ -6,37 +6,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <title>FIEBERTRAUM</title>
-    <script src="./models/drawable.object.class.js"></script>
-    <script src="./models/movable-object.class.js"></script>
-    <script src="./models/character.class.js"></script>
-    <script src="./models/friedrich.class.js"></script>
-    <script src="./models/ikkimel.class.js"></script>
-    <script src="./models/linke.class.js"></script>
-    <script src="./models/linke2.class.js"></script>
-    <script src="./models/talahon1.class.js"></script>
-    <script src="./models/talahon2.class.js"></script>
-    <script src="./models/unit-frame.class.js"></script>
-    <script src="./models/status-bar.class.js"></script>
-    <script src="./models/collecatble-egg.class.js"></script>
-    <script src="./models/collectable-schnitzel.class.js"></script>
-    <script src="./models/dialogue-box.class.js"></script>
-    <script src="./models/boss-scene.class.js"></script>
-    <script src="./models/sound-manager.class.js"></script>
-    <script src="./models/intro-scene.class.js"></script>
-    <script src="./models/ikkimel-scene.class.js"></script>
-    <script src="./models/rain.class.js"></script>
-    <script src="./models/endboss-transition.class.js"></script>
-    <script src="./models/falling-attack.class.js"></script>
-    <script src="./models/donald.class.js"></script>
-    <script src="./models/final-scene.class.js"></script>
-    <script src="./models/endboss-fight.class.js"></script>
-    <script src="./models/boss-projectile.class.js"></script>
-    <script src="./models/world.class.js"></script>
-    <script src="./models/background-object.class.js"></script>
-    <script src="./models/keyboard.class.js"></script>
-    <script src="./models/throwable-object.class.js"></script>
-    <script src="./models/endboss.class.js"></script>
 
+    <!-- CORE / BASISKLASSEN -->
+    <script src="./models/core/drawable.object.class.js"></script>
+    <script src="./models/core/movable-object.class.js"></script>
+    <script src="./models/core/background-object.class.js"></script>
+    <script src="./models/core/sound-manager.class.js"></script>
+    <script src="./models/core/keyboard.class.js"></script>
+
+    <!-- USER INTERFACE -->
+    <script src="./models/ui/unit-frame.class.js"></script>
+    <script src="./models/ui/status-bar.class.js"></script>
+    <script src="./models/ui/dialogue-box.class.js"></script>
+
+    <!-- CHARACTERS -->
+    <script src="./models/characters/character.class.js"></script>
+    <script src="./models/characters/patrol-enemy.class.js"></script>
+    <script src="./models/characters/friedrich.class.js"></script>
+    <script src="./models/characters/ikkimel.class.js"></script>
+    <script src="./models/characters/endboss.class.js"></script>
+    <script src="./models/characters/donald.class.js"></script>
+
+    <!-- ITEMS & PROJECTILES -->
+    <script src="./models/items/collectable-egg.class.js"></script>
+    <script src="./models/items/collectable-schnitzel.class.js"></script>
+    <script src="./models/items/throwable-object.class.js"></script>
+    <script src="./models/items/boss-projectile.class.js"></script>
+    <script src="./models/items/falling-attack.class.js"></script>
+
+    <!-- EFFECTS -->
+    <script src="./models/effects/rain.class.js"></script>
+
+    <!-- SCENES -->
+    <script src="./models/scenes/intro-scene.class.js"></script>
+    <script src="./models/scenes/boss-scene.class.js"></script>
+    <script src="./models/scenes/ikkimel-scene.class.js"></script>
+    <script src="./models/scenes/endboss-transition.class.js"></script>
+    <script src="./models/scenes/final-scene.class.js"></script>
+    <script src="./models/scenes/endboss-fight.class.js"></script>
+
+    <!-- WORLD -->
+    <script src="./models/core/world-collisions.class.js"></script>
+    <script src="./models/core/world-renderer.class.js"></script>
+    <script src="./models/core/world.class.js"></script>
+
+    <!-- GAME INITIALIZATION -->
     <script src="./js/game.js"></script>
     <script src="./js/menu.js"></script>
     <script src="./js/touch-controls.js"></script>

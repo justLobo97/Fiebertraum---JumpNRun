@@ -33,37 +33,17 @@ class EndbossTransition {
 
     playSpeech(soundName) {
 
+        this.previousMusicVolume = soundManager.sounds.endbossMusic.volume;
+        this.previousRainVolume = soundManager.sounds.rain.volume;
+
         if (!soundName) {
             this.endDialogue();
             return;
         }
 
-        let speech = soundManager.sounds[soundName];
-
-        if (!soundEnabled || !speech) {
-            setTimeout(() => this.endDialogue(), 4000);
-            return;
-        }
-
-        this.previousMusicVolume = soundManager.sounds.endbossMusic.volume;
-        this.previousRainVolume = soundManager.sounds.rain.volume;
-
         soundManager.sounds.endbossMusic.volume = 0.08;
         soundManager.sounds.rain.volume = 0.1;
-
-        speech.currentTime = 0;
-
-        speech.onended = () => {
-            this.endDialogue();
-        };
-
-        speech.onerror = () => {
-            this.endDialogue();
-        };
-
-        speech.play().catch(() => {
-            setTimeout(() => this.endDialogue(), 4000);
-        });
+        soundManager.playSpeech(soundName, () => this.endDialogue(), 4000);
     }
 
     endDialogue() {

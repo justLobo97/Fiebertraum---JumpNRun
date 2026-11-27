@@ -53,23 +53,7 @@ class FinalScene {
     }
 
     playSpeech() {
-        let speech = soundManager.sounds.trumpFinal;
-
-        if (!soundEnabled || !speech) {
-            setTimeout(() => this.startAliceDialogue(), 3000);
-            return;
-        }
-
-        speech.volume = 1;
-        speech.loop = false;
-        speech.currentTime = 0;
-
-        speech.onended = () => this.startAliceDialogue();
-        speech.onerror = () => this.startAliceDialogue();
-
-        speech.play().catch(() => {
-            setTimeout(() => this.startAliceDialogue(), 3000);
-        });
+        soundManager.playSpeech("trumpFinal", () => this.startAliceDialogue(), 3000, 1);
     }
 
     lowerBackgroundSounds() {
@@ -159,22 +143,6 @@ class FinalScene {
     }
 
     playAliceSpeech() {
-        let speech = soundManager.sounds.aliceFinal;
-
-        if (!soundEnabled || !speech) {
-            setTimeout(() => this.finish(), 3000);
-            return;
-        }
-
-        speech.volume = 1;
-        speech.loop = false;
-        speech.currentTime = 0;
-
-        speech.onended = () => this.finish();
-        speech.onerror = () => this.finish();
-
-        speech.play().catch(() => {
-            setTimeout(() => this.finish(), 3000);
-        });
+        soundManager.playSpeech("aliceFinal", () => this.finish(), 3000, 1);
     }
 }
