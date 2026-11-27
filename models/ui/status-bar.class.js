@@ -1,5 +1,8 @@
 class StatusBar extends UnitFrame {
 
+    x = 15;
+    y = 10;
+
     constructor() {
         super(
             "Alice",
@@ -7,12 +10,5 @@ class StatusBar extends UnitFrame {
             "green",
             "./assets/hud/alice_portrait.png"
         );
-
-        this.x = 15;
-        this.y = 10;
-    }
-
-    setPercentage(percentage) {
-        this.setEnergy(percentage);
     }
 }

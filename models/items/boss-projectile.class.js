@@ -12,18 +12,20 @@ class BossProjectile extends MovableObject {
     };
 
     constructor(x, y) {
-        super().loadImage("./assets/merz/attacks/briefcase.png");
+        super();
+
+        this.loadImage("./assets/merz/attacks/briefcase.png");
 
         this.img.onload = () => {
             this.height = this.width *
                 (this.img.naturalHeight / this.img.naturalWidth);
         };
-        
+
         this.x = x;
         this.y = y;
     }
 
     update() {
-        this.x -= this.speed;
+        this.moveLeft();
     }
 }

@@ -1,9 +1,12 @@
 class Friedrich extends MovableObject {
 
+    world;
     height = 200;
     width = 200;
     y = 270;
+    x = 2000;
 
+    otherDirection = true;
     isEscaping = false;
     escapeSpeed = 15;
 
@@ -14,7 +17,7 @@ class Friedrich extends MovableObject {
         right: 20
     };
 
-    IMAGES_WALKING = [
+    IMAGES_IDLE = [
         "./assets/merz/idle/idle_00.png",
         "./assets/merz/idle/idle_01.png",
         "./assets/merz/idle/idle_02.png",
@@ -22,17 +25,17 @@ class Friedrich extends MovableObject {
     ];
 
     constructor() {
-        super().loadImage("./assets/merz/walk_frames/walk_01.png");
-        this.loadImages(this.IMAGES_WALKING);
+        super();
 
-        this.x = 2000;
+        this.loadImage(this.IMAGES_IDLE[0]);
+        this.loadImages(this.IMAGES_IDLE);
+
         this.animate();
     }
 
     animate() {
         setInterval(() => {
-            this.playAnimation(this.IMAGES_WALKING);
-            this.otherDirection = true;
+            this.playAnimation(this.IMAGES_IDLE);
         }, 200);
     }
 
@@ -41,9 +44,9 @@ class Friedrich extends MovableObject {
 
         this.isEscaping = true;
         this.otherDirection = false;
-        this.isPausing = false;
 
         const escapeInterval = setInterval(() => {
+
             if (this.isDead() || this.world.currentLevel !== 1) {
                 clearInterval(escapeInterval);
                 return;
@@ -51,7 +54,6 @@ class Friedrich extends MovableObject {
 
             this.x += this.escapeSpeed;
 
-            // Rechten Bildschirmrand in Weltkoordinaten berechnen
             let screenRight = -this.world.camera_x + this.world.canvas.width;
 
             if (this.x > screenRight + this.width) {

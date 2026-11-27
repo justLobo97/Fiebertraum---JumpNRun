@@ -20,10 +20,11 @@ class Trump extends MovableObject {
     ];
 
     constructor(x) {
-        super().loadImage(this.IMAGES_IDLE[0]);
+        super();
 
         this.x = x;
 
+        this.loadImage(this.IMAGES_IDLE[0]);
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_IDLE);
 

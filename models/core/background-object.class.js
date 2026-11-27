@@ -1,15 +1,35 @@
-class BackgroundObject extends MovableObject {
+class BackgroundObject extends DrawableObject {
 
-    constructor(imagePath, x) {
-        super().loadImage(imagePath);
+    y = 0;
+    height = 540;
+
+    constructor(imagePath, x, scaleToHeight = false) {
+        super();
 
         this.x = x;
-        this.y = 0;
-        this.height = 540;
+        this.scaleToHeight = scaleToHeight;
 
+        this.loadImage(imagePath);
+    }
+
+    onLoaded(callback) {
         this.img.onload = () => {
+            this.calculateWidth();
+            callback();
+        };
+
+        if (this.img.complete && this.img.naturalWidth > 0) {
+            this.calculateWidth();
+            callback();
+        }
+    }
+
+    calculateWidth() {
+        if (this.scaleToHeight) {
             this.width = this.img.naturalWidth *
                 (this.height / this.img.naturalHeight);
-        };
+        } else {
+            this.width = this.img.naturalWidth;
+        }
     }
 }

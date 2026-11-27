@@ -1,38 +1,62 @@
-class FinalScene {
+class FinalScene extends Scene {
 
-    world;
     trump;
 
-    started = false;
-    active = false;
-    finished = false;
+    targetX = 0;
+    spawnDistance = 200;
+    stopDistance = 250;
+
+    fallbackTime = 3000;
+    dialogueDelay = 800;
+    victoryDelay = 1000;
+
     dialogueActive = false;
-    dialogueBox = new DialogueBox("DONALD");
-    aliceDialogueBox = new DialogueBox("ALICE");
     aliceSpeaking = false;
     trumpDialogueStarted = false;
 
-    targetX = 0;
+    aliceDialogueBox = new DialogueBox("ALICE");
+
+    dialogue = [
+        "THAT WAS NOT A PLEASURE DAY FOR YOU!"
+    ];
+
+    aliceDialogue = [
+        "ICH LASSE MIR NICHT MEIN SCHNITZEL WEGNEHMEN !",
+        "NIEMAND GEHT AN MEIN SCHNITZEL"
+    ];
 
     constructor(world) {
-        this.world = world;
+        super(world, "DONALD");
     }
+
 
     start() {
         if (this.started) return;
 
-        this.started = true;
-        this.active = true;
+        super.start();
 
         this.spawnTrump();
+    }
+
+    finish() {
+        if (this.finished) return;
+
+        super.end();
+
+        this.dialogueActive = false;
+        this.restoreBackgroundSounds();
+
+        setTimeout(() => {
+            this.showVictoryScreen();
+        }, this.victoryDelay);
     }
 
     spawnTrump() {
         let screenRight =
             -this.world.camera_x + this.world.canvas.width;
 
-        this.trump = new Trump(screenRight + 200);
-        this.targetX = this.world.character.x + 250;
+        this.trump = new Trump(screenRight + this.spawnDistance);
+        this.targetX = this.world.character.x + this.stopDistance;
     }
 
     update() {
@@ -52,8 +76,33 @@ class FinalScene {
         this.playSpeech();
     }
 
+    startAliceDialogue() {
+        this.dialogueActive = false;
+
+        setTimeout(() => {
+            this.aliceSpeaking = true;
+            this.dialogueActive = true;
+
+            this.playAliceSpeech();
+        }, this.dialogueDelay);
+    }
+
     playSpeech() {
-        soundManager.playSpeech("trumpFinal", () => this.startAliceDialogue(), 3000, 1);
+        soundManager.playSpeech(
+            "trumpFinal",
+            () => this.startAliceDialogue(),
+            this.fallbackTime,
+            1
+        );
+    }
+
+    playAliceSpeech() {
+        soundManager.playSpeech(
+            "aliceFinal",
+            () => this.finish(),
+            this.fallbackTime,
+            1
+        );
     }
 
     lowerBackgroundSounds() {
@@ -66,20 +115,6 @@ class FinalScene {
             soundManager.masterVolume;
 
         soundManager.stop("rain");
-    }
-
-    finish() {
-        if (this.finished) return;
-
-        this.active = false;
-        this.finished = true;
-        this.dialogueActive = false;
-
-        this.restoreBackgroundSounds();
-
-        setTimeout(() => {
-            this.showVictoryScreen();
-        }, 1000);
     }
 
     showVictoryScreen() {
@@ -120,29 +155,9 @@ class FinalScene {
 
     drawDialogue(ctx) {
         if (this.aliceSpeaking) {
-            this.aliceDialogueBox.draw(ctx, [
-                "ICH LASSE MIR NICHT MEIN SCHNITZEL WEGNEHMEN !",
-                "NIEMAND GEHT AN MEIN SCHNITZEL"
-            ]);
+            this.aliceDialogueBox.draw(ctx, this.aliceDialogue);
         } else {
-            this.dialogueBox.draw(ctx, [
-                "THAT WAS NOT A PLEASURE DAY FOR YOU!"
-            ]);
+            this.dialogueBox.draw(ctx, this.dialogue);
         }
-    }
-
-    startAliceDialogue() {
-        this.dialogueActive = false;
-
-        setTimeout(() => {
-            this.aliceSpeaking = true;
-            this.dialogueActive = true;
-
-            this.playAliceSpeech();
-        }, 800);
-    }
-
-    playAliceSpeech() {
-        soundManager.playSpeech("aliceFinal", () => this.finish(), 3000, 1);
     }
 }

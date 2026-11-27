@@ -1,4 +1,4 @@
-class Ikkimel extends MovableObject {
+class Ikkimel extends Enemy {
 
     height = 150;
     width = 150;
@@ -8,6 +8,8 @@ class Ikkimel extends MovableObject {
     speed = 2.0;
     eggDamageable = true;
     isEnraged = false;
+    deathAnimationIndex = 0;
+    isTakingDamage = false;
 
     healthBar = new UnitFrame(
         "Ikkimel",
@@ -52,9 +54,6 @@ class Ikkimel extends MovableObject {
         "./assets/ikkimel/rage/enrage_03.png"
     ];
 
-    deathAnimationIndex = 0;
-    isHurt = false;
-
     offset = {
         top: 20,
         bottom: 10,
@@ -83,24 +82,17 @@ class Ikkimel extends MovableObject {
         this.patrolDistance = 180;
         this.otherDirection = false;
 
-        setInterval(() => {
-            if (this.isDead()) return;
+        let patrolInterval = setInterval(() => {
+
+            if (this.isDead()) {
+                clearInterval(patrolInterval);
+                return;
+            }
+
             if (!world?.introScene?.finished) return;
             if (world?.ikkimelScene?.active) return;
 
-            if (this.x >= this.startX + this.patrolDistance) {
-                this.otherDirection = true;
-            }
-
-            if (this.x <= this.startX - this.patrolDistance) {
-                this.otherDirection = false;
-            }
-
-            if (this.otherDirection) {
-                this.moveLeft();
-            } else {
-                this.moveRight();
-            }
+            this.moveAlongPatrol();
 
         }, 1000 / 60);
     }
@@ -112,11 +104,11 @@ class Ikkimel extends MovableObject {
 
         if (this.isDead()) return;
 
-        this.isHurt = true;
+        this.isTakingDamage = true;
         this.img = this.imageCache[this.IMAGES_HURT[0]];
 
         setTimeout(() => {
-            this.isHurt = false;
+            this.isTakingDamage = false;
         }, 50);
     }
 
@@ -128,5 +120,10 @@ class Ikkimel extends MovableObject {
 
         this.healthBar.setEnergy(this.energy);
         this.healthBar.draw(ctx);
+    }
+
+    shouldPlayIdle() {
+        return super.shouldPlayIdle() ||
+            world?.ikkimelScene?.active;
     }
 }

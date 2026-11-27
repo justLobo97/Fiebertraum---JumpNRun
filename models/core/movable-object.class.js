@@ -1,4 +1,5 @@
 class MovableObject extends DrawableObject {
+
     speed = 0.15;
     otherDirection = false;
     speedY = 0;
@@ -8,68 +9,18 @@ class MovableObject extends DrawableObject {
     deathSoundPlayed = false;
 
 
-    applyGravity() {
-        setInterval(() => {
-
-            if (
-                this instanceof Character &&
-                this.isEndbossDialogueActive()
-            ) return;
-
-            if (this.isAboveGround() || this.speedY > 0) {
-                this.y -= this.speedY;
-                this.speedY -= this.acceleration;
-            }
-
-        }, 1000 / 25);
-    }
-
-    isAboveGround() {
-        if (this instanceof ThrowableObject) {
-            return true;
-        }
-        else {
-            return this.y < 350;
-        }
-    }
-
-
-    isColliding(mo) {
-        return (
-            this.x + this.width - this.offset.right > mo.x + mo.offset.left &&
-            this.x + this.offset.left < mo.x + mo.width - mo.offset.right &&
-            this.y + this.height - this.offset.bottom > mo.y + mo.offset.top &&
-            this.y + this.offset.top < mo.y + mo.height - mo.offset.bottom
-        );
-    }
-
-    hit(damage = 5) {
-        this.energy -= damage;
-
-        if (this.energy < 0) {
-            this.energy = 0;
-        }
-        else {
-            this.lastHit = new Date().getTime();
-        }
-    }
-
-    isDead() {
-        return this.energy == 0;
-    }
-
-    isHurt() {
-        let timepassed = new Date().getTime() - this.lastHit; //in ms
-        timepassed = timepassed / 1000; //in sekunden
-        return timepassed < 0.5;
-    }
+    // ANIMATIONS
 
     playAnimation(images) {
         let i = this.currentImage % images.length;
         let path = images[i];
+
         this.img = this.imageCache[path];
         this.currentImage++;
     }
+
+
+    // MOVEMENT
 
     moveRight() {
         this.x += this.speed;
@@ -82,100 +33,54 @@ class MovableObject extends DrawableObject {
     }
 
 
-    animateEnemy() {
-        let animation = setInterval(() => {
+    // PHYSICS
 
-            if (this.isDead()) {
-
-                if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
-                    this.loadImage(this.IMAGES_DEAD[this.deathAnimationIndex]);
-                    this.deathAnimationIndex++;
-                } else {
-                    clearInterval(animation);
-                }
-
-            } else if (this instanceof Ikkimel && this.isHurt) {
-
-                return;
-
-            } else if (
-                !world?.introScene?.finished ||
-                (this instanceof Ikkimel && world?.ikkimelScene?.active)
-            ) {
-
-                this.playAnimation(this.IMAGES_IDLE);
-
-            } else if (this instanceof Ikkimel && this.isEnraged) {
-
-                this.playAnimation(this.IMAGES_ENRAGED);
-
-            } else if (this.isPausing) {
-
-                this.playAnimation(this.IMAGES_IDLE);
-
-            } else {
-
-                this.playAnimation(this.IMAGES_WALKING);
-
-            }
-
-        }, 200);
-    }
-
-    startPatrol(faceLeft = false) {
-        this.startX = this.x;
-        this.speed = this.patrolSpeed ?? (0.3 + Math.random() * 0.4);
-        this.patrolDistance = 80 + Math.random() * 120;
-        this.otherDirection = faceLeft
-            ? true
-            : Math.random() < 0.5;
-
-        this.isPausing = false;
-        this.nextPause = Date.now() + 2000 + Math.random() * 3000;
-
+    applyGravity() {
         setInterval(() => {
 
-            if (this.isDead()) return;
-            if (!world?.introScene?.finished) return;
+            if (this.isGravityPaused()) return;
 
-            if (world?.ikkimelScene?.active) return;
+            if (this.isAboveGround() || this.speedY > 0) {
+                this.y -= this.speedY;
+                this.speedY -= this.acceleration;
+            }
 
-            this.patrol();
-
-        }, 1000 / 60);
+        }, 1000 / 25);
     }
 
-    patrol() {
-        if (this.isDead()) return;
-        if (this.isPausing) return;
-
-        if (Date.now() >= this.nextPause) {
-            this.pausePatrol();
-            return;
-        }
-
-        if (this.x >= this.startX + this.patrolDistance) {
-            this.otherDirection = true;
-        }
-
-        if (this.x <= this.startX - this.patrolDistance) {
-            this.otherDirection = false;
-        }
-
-        if (this.otherDirection) {
-            this.moveLeft();
-        } else {
-            this.moveRight();
-        }
+    isGravityPaused() {
+        return false;
     }
 
-    pausePatrol() {
-        this.isPausing = true;
+    isAboveGround() {
+        return this.y < 350;
+    }
 
-        setTimeout(() => {
-            this.isPausing = false;
-            this.nextPause = Date.now() + 2000 + Math.random() * 3000;
-        }, 1000 + Math.random() * 2000);
+
+    // COLLISIONS
+
+    isColliding(otherObject) {
+        return (
+            this.x + this.width - this.offset.right >
+            otherObject.x + otherObject.offset.left &&
+
+            this.x + this.offset.left <
+            otherObject.x + otherObject.width - otherObject.offset.right &&
+
+            this.y + this.height - this.offset.bottom >
+            otherObject.y + otherObject.offset.top &&
+
+            this.y + this.offset.top <
+            otherObject.y + otherObject.height - otherObject.offset.bottom
+        );
+    }
+
+
+    // DAMAGE
+
+    hit(damage = 5) {
+        this.energy = Math.max(0, this.energy - damage);
+        this.lastHit = Date.now();
     }
 
     takeEggHit() {
@@ -184,6 +89,9 @@ class MovableObject extends DrawableObject {
         }
     }
 
+
+    // SOUNDS
+
     playDeathSound() {
         if (this.isDead() && !this.deathSoundPlayed && this.deathSoundName) {
             this.deathSoundPlayed = true;
@@ -191,4 +99,16 @@ class MovableObject extends DrawableObject {
         }
     }
 
+
+    // STATE CHECKS
+
+    isDead() {
+        return this.energy === 0;
+    }
+
+    isHurt() {
+        let timePassed = Date.now() - this.lastHit;
+
+        return timePassed < 500;
+    }
 }

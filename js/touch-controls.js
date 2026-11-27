@@ -9,29 +9,33 @@ function bindTouchButton(id, key) {
     let button = document.getElementById(id);
 
     button.addEventListener("pointerdown", event => {
-        event.preventDefault();
-
-        button.setPointerCapture(event.pointerId);
-
-        keyboard[key] = true;
-        button.classList.add("pressed");
-
-        if (key === "D" && world && !world.gameOver) {
-            world.checkThrowObjects();
-        }
+        pressTouchButton(event, button, key);
     });
 
-    button.addEventListener("pointerup", () => {
-        releaseTouchButton(button, key);
-    });
+    let releaseEvents = [
+        "pointerup",
+        "pointercancel",
+        "lostpointercapture"
+    ];
 
-    button.addEventListener("pointercancel", () => {
-        releaseTouchButton(button, key);
+    releaseEvents.forEach(eventName => {
+        button.addEventListener(eventName, () => {
+            releaseTouchButton(button, key);
+        });
     });
+}
 
-    button.addEventListener("lostpointercapture", () => {
-        releaseTouchButton(button, key);
-    });
+function pressTouchButton(event, button, key) {
+    event.preventDefault();
+
+    button.setPointerCapture(event.pointerId);
+
+    keyboard[key] = true;
+    button.classList.add("pressed");
+
+    if (key === "D" && world && !world.gameOver) {
+        world.checkThrowObjects();
+    }
 }
 
 function releaseTouchButton(button, key) {

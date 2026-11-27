@@ -1,29 +1,30 @@
 class FallingAttack {
 
+    x;
+    img;
+
     width = 100;
     height = 100;
     y = -110;
     groundY = 470;
     speed = 16;
+    damage = 15;
+
     warningDuration = 650;
-    
     createdAt = Date.now();
 
     particles = [];
+    particleCount = 20;
+
     hasImpacted = false;
     fallSoundPlayed = false;
-
     finished = false;
 
     constructor(x) {
         this.x = x;
 
         this.img = new Image();
-        this.img.src = "./assets/merz/attacks/blackrock.png"
-    }
-
-    isWarning() {
-        return Date.now() - this.createdAt < this.warningDuration;
+        this.img.src = "./assets/merz/attacks/blackrock.png";
     }
 
     update(character) {
@@ -36,15 +37,14 @@ class FallingAttack {
 
         if (this.isWarning()) return;
 
-        if (!this.fallSoundPlayed) {
-            soundManager.play("rockFalling");
-            this.fallSoundPlayed = true;
-        }
-
+        this.playFallSound();
         this.y += this.speed;
+        this.checkImpact(character);
+    }
 
+    checkImpact(character) {
         if (this.isColliding(character)) {
-            character.hit(15);
+            character.hit(this.damage);
             this.impact();
             return;
         }
@@ -62,6 +62,50 @@ class FallingAttack {
             this.y < character.y + character.height &&
             this.y + this.height > character.y
         );
+    }
+
+    impact() {
+        this.hasImpacted = true;
+        soundManager.play("explosion");
+
+        for (let i = 0; i < this.particleCount; i++) {
+            this.particles.push({
+                x: this.x + this.width / 2,
+                y: this.y + this.height,
+                vx: (Math.random() - 0.5) * 18,
+                vy: -Math.random() * 12 - 2,
+                size: Math.random() * 10 + 4,
+                life: 1
+            });
+        }
+    }
+
+    updateParticles() {
+        this.particles.forEach(particle => {
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+            particle.vy += 0.5;
+            particle.life -= 0.025;
+        });
+
+        this.particles = this.particles.filter(
+            particle => particle.life > 0
+        );
+
+        if (this.particles.length === 0) {
+            this.finished = true;
+        }
+    }
+
+    playFallSound() {
+        if (this.fallSoundPlayed) return;
+
+        soundManager.play("rockFalling");
+        this.fallSoundPlayed = true;
+    }
+
+    isWarning() {
+        return Date.now() - this.createdAt < this.warningDuration;
     }
 
     draw(ctx) {
@@ -118,39 +162,6 @@ class FallingAttack {
             );
 
             ctx.restore();
-        }
-    }
-
-    impact() {
-        this.hasImpacted = true;
-        soundManager.play("explosion");
-
-        for (let i = 0; i < 20; i++) {
-            this.particles.push({
-                x: this.x + this.width / 2,
-                y: this.y + this.height,
-                vx: (Math.random() - 0.5) * 18,
-                vy: -Math.random() * 12 - 2,
-                size: Math.random() * 10 + 4,
-                life: 1
-            });
-        }
-    }
-
-    updateParticles() {
-        this.particles.forEach(particle => {
-            particle.x += particle.vx;
-            particle.y += particle.vy;
-            particle.vy += 0.5;
-            particle.life -= 0.025;
-        });
-
-        this.particles = this.particles.filter(
-            particle => particle.life > 0
-        );
-
-        if (this.particles.length === 0) {
-            this.finished = true;
         }
     }
 

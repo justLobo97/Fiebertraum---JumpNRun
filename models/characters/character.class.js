@@ -1,6 +1,18 @@
 class Character extends MovableObject {
 
+    world;
     speed = 10;
+    deathAnimationIndex = 0;
+    wasInAir = false;
+
+    offset = {
+        top: 15,
+        bottom: 5,
+        left: 30,
+        right: 30
+    };
+
+    IMAGE_IDLE = "./assets/alice/idle/idle_00.png";
 
     IMAGES_WALKING = [
         "./assets/alice/run/run_04.png",
@@ -31,18 +43,12 @@ class Character extends MovableObject {
         "./assets/alice/hurt/hurt_03.png"
     ];
 
-    world;
-    deathAnimationIndex = 0;
 
-    offset = {
-        top: 15,
-        bottom: 5,
-        left: 30,
-        right: 30
-    };
+    // INITIALIZATION
 
     constructor() {
-        super().loadImage("./assets/alice/idle/idle_00.png");
+        super();
+        this.loadImage(this.IMAGE_IDLE);
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_JUMPING);
         this.loadImages(this.IMAGES_DEAD);
@@ -52,109 +58,75 @@ class Character extends MovableObject {
         this.animate();
     }
 
+
+    // ANIMATIONS
+
     animate() {
-        // Bewegung
+        this.animateMovement();
+        this.animateCharacter();
+    }
+
+    animateCharacter() {
         setInterval(() => {
-
-            this.checkRunningSound();
-
-            if (
-                this.isDead() ||
-                this.world.gameOver ||
-                this.world.bossScene?.active ||
-                this.world.introScene?.active ||
-                this.world.ikkimelScene?.active ||
-                this.isEndbossDialogueActive()
-
-            ) {
-                return;
-            }
-
-            if (this.world.keyboard.RIGHT && this.x < this.world.level_end_x - this.width) {
-                this.moveRight();
-            }
-
-            if (this.world.keyboard.LEFT && this.x > 0) {
-                this.moveLeft();
-            }
-
-            if (this.world.keyboard.SPACE && !this.isAboveGround() && this.world.introScene?.finished) {
-                this.jump();
-            }
-
-            this.updateCamera();
-
-        }, 1000 / 60);
-
-        // Landung erkennen
-        setInterval(() => {
-
-            if (!this.world || this.isDead()) return;
-
-            if (this.isAboveGround()) {
-                this.wasInAir = true;
-            }
-
-            else if (this.wasInAir) {
-                this.wasInAir = false;
-                soundManager.play("landing");
-            }
-
-        }, 1000 / 60);
-
-
-        // Animationen
-        setInterval(() => {
+            if (!this.world) return;
 
             if (this.isDead()) {
-                if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
-                    this.loadImage(this.IMAGES_DEAD[this.deathAnimationIndex]);
-                    this.deathAnimationIndex++;
-                }
-            }
-
-            else if (this.isHurt()) {
+                this.playDeathAnimation();
+            } else if (this.isHurt()) {
                 this.playAnimation(this.IMAGES_HURT);
-            }
-
-            else if (this.isAboveGround()) {
+            } else if (this.isAboveGround()) {
                 this.playAnimation(this.IMAGES_JUMPING);
-            }
-
-            else if (
-                !this.world.bossScene?.active &&
-                !this.world.introScene?.active &&
-                !this.world.ikkimelScene?.active &&
-                !this.isEndbossDialogueActive() &&
-                (this.world.keyboard.RIGHT || this.world.keyboard.LEFT)
-            ) {
+            } else if (this.isWalking()) {
                 this.playAnimation(this.IMAGES_WALKING);
-            }
-
-            else {
-                this.loadImage("./assets/alice/idle/idle_00.png");
+            } else {
+                this.loadImage(this.IMAGE_IDLE);
             }
 
         }, 100);
     }
 
-    checkRunningSound() {
-        let isWalking = (
-            (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) &&
-            !this.isAboveGround() &&
-            !this.isDead() &&
-            !this.world.gameOver &&
-            !this.world.bossScene?.active &&
-            !this.world.introScene?.active &&
-            !this.world.ikkimelScene?.active &&
-            !this.isEndbossDialogueActive()
-        );
-
-        if (isWalking) {
-            soundManager.playLoop("running");
-        } else {
-            soundManager.stop("running");
+    playDeathAnimation() {
+        if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
+            this.loadImage(this.IMAGES_DEAD[this.deathAnimationIndex]);
+            this.deathAnimationIndex++;
         }
+    }
+
+
+    // MOVEMENT
+
+    animateMovement() {
+        setInterval(() => {
+            if (!this.world) return;
+
+            this.checkRunningSound();
+            this.checkLanding();
+
+            if (!this.canMove()) return;
+
+            this.handleMovement();
+            this.updateCamera();
+
+        }, 1000 / 60);
+    }
+
+    handleMovement() {
+        if (this.world.keyboard.RIGHT && this.x < this.world.level_end_x - this.width) {
+            this.moveRight();
+        }
+
+        if (this.world.keyboard.LEFT && this.x > 0) {
+            this.moveLeft();
+        }
+
+        if (this.world.keyboard.SPACE && !this.isAboveGround() && this.world.introScene?.finished) {
+            this.jump();
+        }
+    }
+
+    jump() {
+        this.speedY = 18;
+        soundManager.play("jump");
     }
 
     updateCamera() {
@@ -180,9 +152,52 @@ class Character extends MovableObject {
         );
     }
 
-    jump() {
-        this.speedY = 18;
-        soundManager.play("jump");
+
+    // SOUNDS
+
+    checkLanding() {
+        if (this.isDead()) return;
+
+        if (this.isAboveGround()) {
+            this.wasInAir = true;
+        } else if (this.wasInAir) {
+            this.wasInAir = false;
+            soundManager.play("landing");
+        }
+    }
+
+    checkRunningSound() {
+        if (this.isWalking() && !this.isAboveGround()) {
+            soundManager.playLoop("running");
+        } else {
+            soundManager.stop("running");
+        }
+    }
+
+
+    // STATE CHECKS
+
+    canMove() {
+        return !!this.world &&
+            !this.isDead() &&
+            !this.world.gameOver &&
+            !this.isDialogueActive();
+    }
+
+    isWalking() {
+        return this.canMove() &&
+            (this.world.keyboard.RIGHT || this.world.keyboard.LEFT);
+    }
+
+    isGravityPaused() {
+        return this.isEndbossDialogueActive();
+    }
+
+    isDialogueActive() {
+        return this.world.introScene?.active ||
+            this.world.bossScene?.active ||
+            this.world.ikkimelScene?.active ||
+            this.isEndbossDialogueActive();
     }
 
     isEndbossDialogueActive() {

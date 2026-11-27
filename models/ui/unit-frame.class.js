@@ -1,7 +1,18 @@
 class UnitFrame extends DrawableObject {
 
+    name;
+    maxEnergy;
+    energy;
+    color;
+    mirrored;
+    portrait;
+
     width = 320;
     height = 76;
+    scale = 0.8;
+
+    barWidth = 250;
+    barHeight = 25;
 
     constructor(name, maxEnergy, color, portraitPath, mirrored = false) {
         super();
@@ -24,7 +35,7 @@ class UnitFrame extends DrawableObject {
         ctx.save();
 
         ctx.translate(this.x, this.y);
-        ctx.scale(0.8, 0.8);
+        ctx.scale(this.scale, this.scale);
         ctx.translate(-this.x, -this.y);
 
         this.drawFrame(ctx);
@@ -33,10 +44,6 @@ class UnitFrame extends DrawableObject {
         this.drawPortrait(ctx);
 
         ctx.restore();
-    }
-
-    getBarX() {
-        return this.mirrored ? this.x : this.x + 60;
     }
 
     drawFrame(ctx) {
@@ -57,7 +64,7 @@ class UnitFrame extends DrawableObject {
         ctx.strokeRect(x, y, 260, 60);
 
         ctx.fillStyle = "#201e18";
-        ctx.fillRect(x + 5, y + 5, 250, 20);
+        ctx.fillRect(x + 5, y + 5, this.barWidth, 20);
     }
 
     drawName(ctx) {
@@ -75,17 +82,57 @@ class UnitFrame extends DrawableObject {
     drawHealth(ctx) {
         let x = this.getBarX() + 5;
         let y = this.y + 37;
-        let width = 250;
-        let height = 25;
-
         let percentage = this.energy / this.maxEnergy;
+
+        this.drawHealthBackground(ctx, x, y);
+        this.drawHealthFill(ctx, x, y, percentage);
+        this.drawHealthBorder(ctx, x, y);
+        this.drawHealthText(ctx, x, y, percentage);
+    }
+
+    drawHealthBackground(ctx, x, y) {
+        ctx.fillStyle = "#151515";
+        ctx.fillRect(x, y, this.barWidth, this.barHeight);
+    }
+
+    drawHealthFill(ctx, x, y, percentage) {
+        ctx.fillStyle = this.createHealthGradient(ctx, x, y);
+
+        ctx.fillRect(
+            x,
+            y,
+            this.barWidth * percentage,
+            this.barHeight
+        );
+    }
+
+    drawHealthBorder(ctx, x, y) {
+        ctx.strokeStyle = "#080808";
+        ctx.lineWidth = 2;
+
+        ctx.strokeRect(x, y, this.barWidth, this.barHeight);
+    }
+
+    drawHealthText(ctx, x, y, percentage) {
         let displayEnergy = Math.round(percentage * 100);
         let healthText = displayEnergy + " / 100";
+        let centerX = x + this.barWidth / 2;
 
-        ctx.fillStyle = "#151515";
-        ctx.fillRect(x, y, width, height);
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center";
 
-        let gradient = ctx.createLinearGradient(x, y, x, y + height);
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 3;
+        ctx.strokeText(healthText, centerX, y + 18);
+
+        ctx.fillStyle = "white";
+        ctx.fillText(healthText, centerX, y + 18);
+    }
+
+    createHealthGradient(ctx, x, y) {
+        let gradient = ctx.createLinearGradient(
+            x, y, x, y + this.barHeight
+        );
 
         if (this.color === "green") {
             gradient.addColorStop(0, "#54c72a");
@@ -97,41 +144,20 @@ class UnitFrame extends DrawableObject {
             gradient.addColorStop(1, "#5c0d08");
         }
 
-        ctx.fillStyle = gradient;
-        ctx.fillRect(x, y, width * percentage, height);
-
-        ctx.strokeStyle = "#080808";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, width, height);
-
-        ctx.font = "bold 14px Arial";
-        ctx.textAlign = "center";
-
-        ctx.strokeStyle = "black";
-        ctx.lineWidth = 3;
-        ctx.strokeText(healthText, x + width / 2, y + 18);
-
-        ctx.fillStyle = "white";
-        ctx.fillText(healthText, x + width / 2, y + 18);
+        return gradient;
     }
 
     drawPortrait(ctx) {
         let x = this.mirrored ? this.x + 290 : this.x + 30;
         let y = this.y + 38;
 
-        // Äußerer Rahmen
-        ctx.beginPath();
-        ctx.arc(x, y, 37, 0, Math.PI * 2);
-        ctx.fillStyle = "#171717";
-        ctx.fill();
+        this.drawCircle(ctx, x, y, 37, "#171717");
+        this.drawCircle(ctx, x, y, 34, "#a39a80");
 
-        // Metallischer Rahmen
-        ctx.beginPath();
-        ctx.arc(x, y, 34, 0, Math.PI * 2);
-        ctx.fillStyle = "#a39a80";
-        ctx.fill();
+        this.drawPortraitImage(ctx, x, y);
+    }
 
-        // Rundes Porträt
+    drawPortraitImage(ctx, x, y) {
         ctx.save();
 
         ctx.beginPath();
@@ -146,5 +172,16 @@ class UnitFrame extends DrawableObject {
         }
 
         ctx.restore();
+    }
+
+    getBarX() {
+        return this.mirrored ? this.x : this.x + 60;
+    }
+
+    drawCircle(ctx, x, y, radius, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
     }
 }

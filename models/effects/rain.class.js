@@ -1,7 +1,14 @@
 class Rain {
 
+    canvas;
+
     drops = [];
     splashes = [];
+
+    dropCount = 200;
+    splashCount = 4;
+    windSpeed = 3;
+
     minGroundY = 380;
     maxGroundY = 530;
 
@@ -10,8 +17,13 @@ class Rain {
         this.createDrops();
     }
 
+    update() {
+        this.updateDrops();
+        this.updateSplashes();
+    }
+
     createDrops() {
-        for (let i = 0; i < 200; i++) {
+        for (let i = 0; i < this.dropCount; i++) {
             let groundY = this.getRandomGroundY();
 
             this.drops.push({
@@ -24,10 +36,10 @@ class Rain {
         }
     }
 
-    update() {
+    updateDrops() {
         this.drops.forEach(drop => {
             drop.y += drop.speed;
-            drop.x -= 3;
+            drop.x -= this.windSpeed;
 
             if (drop.y + drop.length >= drop.groundY) {
                 this.createSplash(drop.x - 4, drop.groundY);
@@ -36,8 +48,6 @@ class Rain {
                 this.resetDrop(drop);
             }
         });
-
-        this.updateSplashes();
     }
 
     resetDrop(drop) {
@@ -47,7 +57,7 @@ class Rain {
     }
 
     createSplash(x, y) {
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < this.splashCount; i++) {
             this.splashes.push({
                 x: x,
                 y: y,
@@ -73,9 +83,21 @@ class Rain {
         );
     }
 
+    getRandomGroundY() {
+        return this.minGroundY + Math.random() *
+            (this.maxGroundY - this.minGroundY);
+    }
+
     draw(ctx) {
         ctx.save();
 
+        this.drawDrops(ctx);
+        this.drawSplashes(ctx);
+
+        ctx.restore();
+    }
+
+    drawDrops(ctx) {
         ctx.strokeStyle = "rgba(180, 200, 220, 0.4)";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -86,10 +108,6 @@ class Rain {
         });
 
         ctx.stroke();
-
-        this.drawSplashes(ctx);
-
-        ctx.restore();
     }
 
     drawSplashes(ctx) {
@@ -100,10 +118,5 @@ class Rain {
             ctx.arc(splash.x, splash.y, 1.2, 0, Math.PI * 2);
             ctx.fill();
         });
-    }
-
-    getRandomGroundY() {
-        return this.minGroundY + Math.random() *
-            (this.maxGroundY - this.minGroundY);
     }
 }

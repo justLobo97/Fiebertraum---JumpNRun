@@ -1,61 +1,60 @@
-class BossScene {
+class BossScene extends Scene {
 
-    world;
-    started = false;
-    active = false;
-    dialogueBox = new DialogueBox("FRIEDRICH");
+    triggerDistance = 150;
+    dialogueDuration = 7500;
+
+    dialogue = [
+        "Wenn wir den Wohlstand erhalten wollen, den wir heute haben.",
+        "DANN WIRD DAS MIT WORK-LIFE-BALANCE UND 4-TAGE-WOCHE NICHT GEHEN!"
+    ];
 
     constructor(world) {
-        this.world = world;
+        super(world, "FRIEDRICH");
     }
 
     checkTrigger() {
         if (this.started) return;
 
-        let friedrich = this.world.enemies.find(
-            enemy => enemy instanceof Friedrich
-        );
+        let friedrich = this.getFriedrich();
 
         if (!friedrich) return;
 
-        if (this.world.character.x >= friedrich.x - 150) {
+        if (this.world.character.x >= friedrich.x - this.triggerDistance) {
             this.start();
         }
     }
 
     start() {
-        this.started = true;
-        this.active = true;
+        super.start();
 
         soundManager.play("speech");
 
-        this.dialogue = [
-            "Wenn wir den Wohlstand erhalten wollen, den wir heute haben.",
-            "DANN WIRD DAS MIT WORK-LIFE-BALANCE UND 4-TAGE-WOCHE NICHT GEHEN!"
-        ];
-
         setTimeout(() => {
-            this.dialogue = [];
-            this.active = false;
-
-            soundManager.stop("speech");
-
-            // Friedrich flüchtet nach rechts
-            let friedrich = this.world.enemies.find(
-                enemy => enemy instanceof Friedrich
-            );
-
-            if (friedrich) {
-                soundManager.play("swoosh");
-                friedrich.escapeRight();
-            }
-
-        }, 7500);
+            this.end();
+        }, this.dialogueDuration);
     }
 
-    draw(ctx) {
-        if (!this.active) return;
+    end() {
+        super.end();
 
-        this.dialogueBox.draw(ctx, this.dialogue);
+        this.dialogue = [];
+
+        soundManager.stop("speech");
+        this.startEscape();
+    }
+
+    startEscape() {
+        let friedrich = this.getFriedrich();
+
+        if (!friedrich) return;
+
+        soundManager.play("swoosh");
+        friedrich.escapeRight();
+    }
+
+    getFriedrich() {
+        return this.world.enemies.find(
+            enemy => enemy instanceof Friedrich
+        );
     }
 }

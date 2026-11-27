@@ -1,13 +1,18 @@
 class EndbossTransition {
 
     fight;
-    active = false;
+
     nextPhase = 0;
     targetX = 0;
-    dialogue = [];
+    fallbackTime = 4000;
+
+    active = false;
     dialogueFinished = false;
+
     previousMusicVolume = 0;
     previousRainVolume = 0;
+
+    dialogue = [];
     dialogueBox = new DialogueBox("FRIEDRICH");
 
     constructor(fight) {
@@ -24,34 +29,30 @@ class EndbossTransition {
         this.dialogueFinished = false;
 
         this.fight.boss.eggDamageable = false;
-        this.fight.projectiles = [];
-        this.fight.fallingAttacks = [];
-        this.fight.world.throwableObjects = [];
 
+        this.clearAttacks();
         this.playSpeech(soundName);
     }
 
-    playSpeech(soundName) {
-
-        this.previousMusicVolume = soundManager.sounds.endbossMusic.volume;
-        this.previousRainVolume = soundManager.sounds.rain.volume;
-
-        if (!soundName) {
-            this.endDialogue();
-            return;
-        }
-
-        soundManager.sounds.endbossMusic.volume = 0.08;
-        soundManager.sounds.rain.volume = 0.1;
-        soundManager.playSpeech(soundName, () => this.endDialogue(), 4000);
-    }
-
     endDialogue() {
-        soundManager.sounds.endbossMusic.volume = this.previousMusicVolume;
-        soundManager.sounds.rain.volume = this.previousRainVolume;
+        this.restoreBackgroundSounds();
 
         this.dialogue = [];
         this.dialogueFinished = true;
+    }
+
+    finish() {
+        this.active = false;
+        this.fight.phase = this.nextPhase;
+
+        if (this.nextPhase === 4) {
+            this.fight.boss.startDeath();
+            this.fight.finished = true;
+            return;
+        }
+
+        this.fight.boss.eggDamageable = !this.isIntroPending();
+        this.fight.lastAttack = 0;
     }
 
     update() {
@@ -65,29 +66,45 @@ class EndbossTransition {
         }
     }
 
-    finish() {
-        this.active = false;
-        this.fight.phase = this.nextPhase;
+    clearAttacks() {
+        this.fight.projectiles = [];
+        this.fight.fallingAttacks = [];
+        this.fight.world.throwableObjects = [];
+    }
 
-        if (this.nextPhase === 4) {
+    isIntroPending() {
+        return (
+            (this.nextPhase === 2 && !this.fight.phaseTwoIntroStarted) ||
+            (this.nextPhase === 3 && !this.fight.phaseThreeIntroStarted)
+        );
+    }
 
-            this.fight.phase = 4;
-            this.fight.boss.startDeath();
-            this.fight.finished = true;
-            this.active = false;
+    playSpeech(soundName) {
+        this.previousMusicVolume = soundManager.sounds.endbossMusic.volume;
+        this.previousRainVolume = soundManager.sounds.rain.volume;
+
+        if (!soundName) {
+            this.endDialogue();
             return;
         }
 
-        if (
-            (this.nextPhase === 2 && !this.fight.phaseTwoIntroStarted) ||
-            (this.nextPhase === 3 && !this.fight.phaseThreeIntroStarted)
-        ) {
-            this.fight.boss.eggDamageable = false;
-        } else {
-            this.fight.boss.eggDamageable = true;
-        }
+        this.lowerBackgroundSounds();
 
-        this.fight.lastAttack = 0;
+        soundManager.playSpeech(
+            soundName,
+            () => this.endDialogue(),
+            this.fallbackTime
+        );
+    }
+
+    lowerBackgroundSounds() {
+        soundManager.sounds.endbossMusic.volume = 0.08;
+        soundManager.sounds.rain.volume = 0.1;
+    }
+
+    restoreBackgroundSounds() {
+        soundManager.sounds.endbossMusic.volume = this.previousMusicVolume;
+        soundManager.sounds.rain.volume = this.previousRainVolume;
     }
 
     draw(ctx) {

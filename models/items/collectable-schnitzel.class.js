@@ -1,5 +1,7 @@
 class CollectableSchnitzel extends DrawableObject {
 
+    width = 65;
+    height = 45;
     collected = false;
 
     constructor(x, y) {
@@ -9,7 +11,5 @@ class CollectableSchnitzel extends DrawableObject {
 
         this.x = x;
         this.y = y;
-        this.width = 65;
-        this.height = 45;
     }
 }

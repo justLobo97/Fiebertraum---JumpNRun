@@ -1,10 +1,7 @@
-class IntroScene {
+class IntroScene extends Scene {
 
-    world;
-    started = false;
-    active = false;
-    finished = false;
-    dialogueBox = new DialogueBox("TALAHON");
+    triggerX = 200;
+    fallbackTime = 5000;
 
     dialogue = [
         "WAS LOS, YA WISIKH, YA NIJIS?",
@@ -12,32 +9,24 @@ class IntroScene {
     ];
 
     constructor(world) {
-        this.world = world;
+        super(world, "TALAHON");
     }
 
     checkTrigger() {
         if (this.started) return;
 
-        if (this.world.character.x >= 200) {
+        if (this.world.character.x >= this.triggerX) {
             this.start();
         }
     }
 
     start() {
-        this.started = true;
-        this.active = true;
+        super.start();
 
-        soundManager.playSpeech("talahonIntro", () => this.end(), 5000);
-    }
-
-    end() {
-        this.active = false;
-        this.finished = true;
-    }
-
-    draw(ctx) {
-        if (!this.active) return;
-
-        this.dialogueBox.draw(ctx, this.dialogue);
+        soundManager.playSpeech(
+            "talahonIntro",
+            () => this.end(),
+            this.fallbackTime
+        );
     }
 }

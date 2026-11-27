@@ -1,4 +1,3 @@
-
 let soundEnabled = true;
 let gameStarted = false;
 
@@ -10,20 +9,15 @@ function startGame() {
     document.getElementById("main-menu").classList.add("hidden");
 
     init();
-
     initTouchControls();
 
-    document.getElementById("touch-controls")
-        .classList.remove("hidden");
+    document.getElementById("touch-controls").classList.remove("hidden");
 
-    
-    world.backgroundMusic.loop = true;
-    world.backgroundMusic.volume = 0.4;
-    world.backgroundMusic.muted = !soundEnabled;
+    soundManager.playLoop("backgroundMusic");
+}
 
-    world.backgroundMusic.play().catch(error => {
-        console.log("Musik konnte nicht gestartet werden:", error);
-    });
+function returnToMenu() {
+    location.reload();
 }
 
 function showMenuPage(page) {
@@ -42,12 +36,4 @@ function toggleSound() {
 
     document.getElementById("sound-button").innerText =
         soundEnabled ? "SOUND: ON" : "SOUND: OFF";
-
-    if (typeof world !== "undefined" && world) {
-        world.backgroundMusic.muted = !soundEnabled;
-    }
-}
-
-function returnToMenu() {
-    location.reload();
 }

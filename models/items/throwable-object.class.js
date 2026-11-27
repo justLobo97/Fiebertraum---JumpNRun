@@ -1,20 +1,28 @@
 class ThrowableObject extends MovableObject {
 
+    width = 55;
+    height = 35;
+    speed = 8;
+    speedY = 14;
+    acceleration = 1.2;
+    groundY = 450;
+
+    hasHit = false;
+    hasHitGround = false;
 
     constructor(x, y, otherDirection) {
-        super().loadImage("./assets/egg.png");
+        super();
+
+        this.loadImage("./assets/egg.png");
+
         this.x = x;
         this.y = y;
         this.otherDirection = otherDirection;
-        this.width = 55;
-        this.height = 35;
+
         this.throw();
     }
 
     throw() {
-        this.speedY = 14;
-        this.acceleration = 1.2;
-
         let throwInterval = setInterval(() => {
 
             if (this.hasHit) {
@@ -23,17 +31,18 @@ class ThrowableObject extends MovableObject {
             }
 
             if (this.otherDirection) {
-                this.x -= 8;
+                this.moveLeft();
             } else {
-                this.x += 8;
+                this.moveRight();
             }
 
             this.y -= this.speedY;
             this.speedY -= this.acceleration;
 
-            if (this.speedY < 0 && this.y >= 450) {
-                this.y = 450;
+            if (this.speedY < 0 && this.y >= this.groundY) {
+                this.y = this.groundY;
                 this.hasHitGround = true;
+
                 soundManager.play("eggHit");
                 clearInterval(throwInterval);
                 world.removeEgg(this);
@@ -42,5 +51,7 @@ class ThrowableObject extends MovableObject {
         }, 40);
     }
 
-
+    isAboveGround() {
+        return true;
+    }
 }

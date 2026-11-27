@@ -1,54 +1,52 @@
-class IkkimelScene {
+class IkkimelScene extends Scene {
 
-    world;
-    started = false;
-    active = false;
-    finished = false;
+    triggerDistance = 150;
+    fallbackTime = 6000;
+
     bossMusicStarted = false;
-    dialogueBox = new DialogueBox("IKKIMEL");
+
     dialogue = [
         "DIE PERSON, DIE JETZT AM LAUTESTEN SCHREIT",
         "EINER VON EUCH DARF DANN VOR MIR ANGEPISST WERDEN!"
     ];
 
     constructor(world) {
-        this.world = world;
+        super(world, "IKKIMEL");
     }
+
 
     checkTrigger() {
         if (this.started) return;
         if (!this.world.introScene?.finished) return;
 
         let character = this.world.character;
-        let ikkimel = this.world.enemies.find(
-            enemy => enemy instanceof Ikkimel
-        );
+        let ikkimel = this.getIkkimel();
 
         if (!ikkimel || ikkimel.isDead()) return;
 
-        if (character.x >= ikkimel.x - 150) {
+        if (character.x >= ikkimel.x - this.triggerDistance) {
             this.start();
         }
     }
 
     start() {
-        this.started = true;
-        this.active = true;
+        super.start();
 
-        this.world.backgroundMusic.pause();
+        soundManager.pause("backgroundMusic");
 
-        soundManager.playSpeech("ikkimelSpeech", () => this.endDialogue(), 6000);
+        soundManager.playSpeech(
+            "ikkimelSpeech",
+            () => this.endDialogue(),
+            this.fallbackTime
+        );
     }
 
     endDialogue() {
         if (this.finished) return;
 
-        this.active = false;
-        this.finished = true;
+        super.end();
 
-        let ikkimel = this.world.enemies.find(
-            enemy => enemy instanceof Ikkimel
-        );
+        let ikkimel = this.getIkkimel();
 
         if (ikkimel) {
             ikkimel.isEnraged = true;
@@ -58,45 +56,41 @@ class IkkimelScene {
         this.startBossMusic();
     }
 
-    startBossMusic() {
-        this.bossMusicStarted = true;
-        soundManager.playLoop("ikkimelBoss");
-    }
-
     checkBossDefeated() {
         if (!this.bossMusicStarted) return;
 
-        let ikkimel = this.world.enemies.find(
-            enemy => enemy instanceof Ikkimel
-        );
+        let ikkimel = this.getIkkimel();
 
         if (ikkimel && ikkimel.isDead()) {
             this.bossMusicStarted = false;
 
             soundManager.stop("ikkimelBoss");
-
-
-            if (soundEnabled) {
-                this.world.backgroundMusic.play().catch(() => { });
-            }
+            soundManager.playLoop("backgroundMusic");
         }
+    }
+
+    startBossMusic() {
+        this.bossMusicStarted = true;
+        soundManager.playLoop("ikkimelBoss");
+    }
+
+    getIkkimel() {
+        return this.world.enemies.find(
+            enemy => enemy instanceof Ikkimel
+        );
     }
 
     draw(ctx) {
         this.drawBossHealthBar(ctx);
 
-        if (!this.active) return;
-
-        this.dialogueBox.draw(ctx, this.dialogue);
+        super.draw(ctx);
     }
 
     drawBossHealthBar(ctx) {
         if (!this.finished) return;
         if (this.world.currentLevel !== 1) return;
 
-        let ikkimel = this.world.enemies.find(
-            enemy => enemy instanceof Ikkimel
-        );
+        let ikkimel = this.getIkkimel();
 
         if (!ikkimel || ikkimel.isDead()) return;
 

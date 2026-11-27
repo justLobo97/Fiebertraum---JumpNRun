@@ -3,20 +3,33 @@ class EndbossFight {
     world;
     rain;
     boss;
+    bossHealthBar;
+    transition;
+    finalScene;
+
     active = false;
     finished = false;
-    projectiles = [];
-    lastAttack = 0;
-    attackInterval = 3000;
-    bossHealthBar;
+
     phase = 0;
-    transition;
-    fallingAttacks = [];
-    fallingAttackInterval = 2500;
     phaseTwoIntroStarted = false;
     phaseThreeIntroStarted = false;
     finalSpeechStarted = false;
-    finalScene;
+
+    projectiles = [];
+    fallingAttacks = [];
+
+    lastAttack = 0;
+    attackInterval = 3000;
+    fallingAttackInterval = 2500;
+
+    introTriggerX = 300;
+    triggerDistance = 150;
+    projectileDamage = 10;
+
+    eggPositions = [
+        150, 250, 350, 450, 550, 650,
+        850, 1000, 1150, 1300, 1450, 1600
+    ];
 
     constructor(world) {
         this.world = world;
@@ -35,8 +48,10 @@ class EndbossFight {
         this.resetCharacter();
         this.loadArena();
         this.spawnBoss();
+        this.createBossHealthBar();
         this.spawnEggs();
         this.changeMusic();
+
         this.lastAttack = Date.now();
     }
 
@@ -58,41 +73,15 @@ class EndbossFight {
     loadArena() {
         let background = new BackgroundObject(
             "./assets/hintergrund/FIEBERTRAUM_Endboss_Reichstag_3840x1080.png",
-            0
+            0,
+            true
         );
 
         this.world.backgroundObjects.push(background);
 
-        const resizeArena = () => {
-            background.width = background.img.naturalWidth *
-                (background.height / background.img.naturalHeight);
-
+        background.onLoaded(() => {
             this.world.positionBackgrounds();
-        };
-
-        background.img.onload = resizeArena;
-
-        if (background.img.complete && background.img.naturalWidth > 0) {
-            resizeArena();
-        }
-    }
-
-    changeMusic() {
-        this.world.backgroundMusic.pause();
-        soundManager.playLoop("endbossMusic");
-        soundManager.playLoop("rain");
-    }
-
-    draw(ctx) {
-        if (!this.active || !this.rain) return;
-
-        this.rain.update();
-        this.rain.draw(ctx);
-
-        this.drawFallingAttacks(ctx);
-        this.drawBossHealthBar(ctx);
-        this.transition.draw(ctx);
-        this.finalScene.draw(ctx);
+        });
     }
 
     spawnBoss() {
@@ -101,7 +90,9 @@ class EndbossFight {
         this.boss.eggDamageable = false;
 
         this.world.enemies.push(this.boss);
+    }
 
+    createBossHealthBar() {
         this.bossHealthBar = new UnitFrame(
             "Friedrich",
             this.boss.maxEnergy,
@@ -114,43 +105,14 @@ class EndbossFight {
         this.bossHealthBar.y = 10;
     }
 
-    checkIntro() {
-        if (this.world.character.x >= 300) {
-            this.transition.start(
-                1,
-                this.boss.x,
-                [
-                    "IN MEINER PARTEI HAT NOCH NIE JEMAND GESAGT.",
-                    "DASS DIE MENSCHEN IN DEUTSCHLAND FAUL SIND!",
-                    "ICH AUCH NICHT !!"
-                ],
-                "merzIntroStart"
-            );
-        }
-    }
-
     spawnEggs() {
-        this.world.eggs = [
-            new CollectableEgg(150, 430),
-            new CollectableEgg(250, 430),
-            new CollectableEgg(350, 430),
-            new CollectableEgg(450, 430),
-            new CollectableEgg(550, 430),
-            new CollectableEgg(650, 430),
-            new CollectableEgg(850, 430),
-            new CollectableEgg(1000, 430),
-            new CollectableEgg(1150, 430),
-            new CollectableEgg(1300, 430),
-            new CollectableEgg(1450, 430),
-            new CollectableEgg(1600, 430)
-        ];
-    }
+        this.world.eggs = [];
 
-    drawBossHealthBar(ctx) {
-        if (!this.boss || !this.bossHealthBar) return;
-
-        this.bossHealthBar.setEnergy(this.boss.energy);
-        this.bossHealthBar.draw(ctx);
+        this.eggPositions.forEach(x => {
+            this.world.eggs.push(
+                new CollectableEgg(x, 430)
+            );
+        });
     }
 
     update() {
@@ -158,8 +120,7 @@ class EndbossFight {
         if (this.world.gameOver) return;
 
         if (this.boss.deathAnimationFinished) {
-            this.finalScene.start();
-            this.finalScene.update();
+            this.updateFinalScene();
             return;
         }
 
@@ -182,11 +143,163 @@ class EndbossFight {
 
         if (this.checkPhase()) return;
 
+        this.updateCurrentPhase();
+        this.updateProjectiles();
+    }
+
+    updateCurrentPhase() {
         if (this.phase === 1) this.updatePhaseOne();
         if (this.phase === 2) this.updatePhaseTwo();
         if (this.phase === 3) this.updatePhaseThree();
+    }
 
-        this.updateProjectiles();
+    updateFinalScene() {
+        this.finalScene.start();
+        this.finalScene.update();
+    }
+
+    checkPhase() {
+        let percentage = this.boss.energy / this.boss.maxEnergy;
+
+        if (this.phase === 1 && percentage <= 0.7) {
+            this.startPhaseTwoTransition();
+            return true;
+        }
+
+        if (this.phase === 2 && percentage <= 0.3) {
+            this.startPhaseThreeTransition();
+            return true;
+        }
+
+        return false;
+    }
+
+    updatePhaseOne() {
+        if (this.isAttackReady(this.attackInterval)) {
+            this.throwBriefcase();
+            this.lastAttack = Date.now();
+        }
+    }
+
+    updatePhaseTwo() {
+        if (!this.phaseTwoIntroStarted) {
+            this.checkPhaseTwoIntro();
+            return;
+        }
+
+        if (
+            this.isAttackReady(this.fallingAttackInterval) &&
+            this.fallingAttacks.length === 0
+        ) {
+            this.spawnFallingAttacks();
+            this.lastAttack = Date.now();
+        }
+
+        this.updateFallingAttacks();
+    }
+
+    updatePhaseThree() {
+        if (!this.phaseThreeIntroStarted) {
+            this.checkPhaseThreeIntro();
+            return;
+        }
+
+        if (!this.boss.isEnraged) {
+            this.boss.startRage();
+        }
+
+        this.boss.rageMovement();
+    }
+
+    startPhaseTwoTransition() {
+        let arenaWidth = this.getArenaWidth();
+
+        this.transition.start(
+            2,
+            arenaWidth * 0.75,
+            [
+                "NEIN, NEIN, NEIN, NEIN, NEIN",
+                "NEIN, NEIN, NEIN, NEIN, NEIN",
+                "WISSEN SIE - NEIN"
+            ],
+            "merzIntroEnd"
+        );
+    }
+
+    startPhaseThreeTransition() {
+        let arenaWidth = this.getArenaWidth();
+
+        this.transition.start(
+            3,
+            arenaWidth - this.boss.width - 20,
+            [],
+            null
+        );
+    }
+
+    checkIntro() {
+        if (this.world.character.x < this.introTriggerX) return;
+
+        this.transition.start(
+            1,
+            this.boss.x,
+            [
+                "IN MEINER PARTEI HAT NOCH NIE JEMAND GESAGT.",
+                "DASS DIE MENSCHEN IN DEUTSCHLAND FAUL SIND!",
+                "ICH AUCH NICHT !!"
+            ],
+            "merzIntroStart"
+        );
+    }
+
+    checkPhaseTwoIntro() {
+        if (!this.isCharacterNearBoss()) return;
+
+        this.phaseTwoIntroStarted = true;
+
+        this.transition.start(
+            2,
+            this.boss.x,
+            [
+                "FRIEDEN - GIBT'S AUF JEDEM FRIEDHOF!"
+            ],
+            "merzPhaseTwo"
+        );
+    }
+
+    checkPhaseThreeIntro() {
+        if (!this.isCharacterNearBoss()) return;
+
+        this.phaseThreeIntroStarted = true;
+
+        this.transition.start(
+            3,
+            this.boss.x,
+            [
+                "KÖNNEN SIE NICHT MAL EINEN KURZEN AUGENBLICK",
+                "DEN MUND HALTEN!1!1!"
+            ],
+            "merzRageStart"
+        );
+    }
+
+    startFinalSpeech() {
+        if (this.finalSpeechStarted) return;
+
+        this.finalSpeechStarted = true;
+
+        this.boss.isEnraged = false;
+        this.boss.isWalking = false;
+        this.boss.hurtUntil = 0;
+
+        this.transition.start(
+            4,
+            this.boss.x,
+            [
+                "ES IST EINE UNVERSCHÄMTHEIT !!!111!1!!!!"
+            ],
+            "merzFinal"
+        );
     }
 
     throwBriefcase() {
@@ -210,12 +323,8 @@ class EndbossFight {
             projectile.update();
 
             if (projectile.isColliding(this.world.character)) {
-
-                this.world.character.hit(10);
-
-                this.world.statusBar.setPercentage(
-                    this.world.character.energy
-                );
+                this.world.character.hit(this.projectileDamage);
+                this.updateCharacterHealthBar();
 
                 return false;
             }
@@ -224,83 +333,9 @@ class EndbossFight {
         });
     }
 
-    checkPhase() {
-        let percentage = this.boss.energy / this.boss.maxEnergy;
-
-        let arenaWidth = this.world.backgroundObjects[0].width;
-
-        if (this.phase === 1 && percentage <= 0.7) {
-            this.transition.start(
-                2,
-                arenaWidth * 0.75,
-                [
-                    "NEIN, NEIN, NEIN, NEIN, NEIN",
-                    "NEIN, NEIN, NEIN, NEIN, NEIN",
-                    "WISSEN SIE - NEIN"
-                ],
-                "merzIntroEnd"
-            );
-
-            return true;
-        }
-
-        if (this.phase === 2 && percentage <= 0.3) {
-            this.transition.start(
-                3,
-                arenaWidth - this.boss.width - 20,
-                [],
-                null
-            );
-
-            return true;
-        }
-
-        return false;
-    }
-
-    updatePhaseOne() {
-        if (Date.now() - this.lastAttack >= this.attackInterval) {
-            this.throwBriefcase();
-            this.lastAttack = Date.now();
-        }
-    }
-
-    updatePhaseTwo() {
-        if (!this.phaseTwoIntroStarted) {
-
-            if (this.world.character.x < this.boss.x - 150) {
-                return;
-            }
-
-            this.phaseTwoIntroStarted = true;
-
-            this.transition.start(
-                2,
-                this.boss.x,
-                [
-                    "FRIEDEN - GIBT'S AUF JEDEM FRIEDHOF!"
-                ],
-                "merzPhaseTwo"
-            );
-
-            return;
-        }
-
-        if (
-            Date.now() - this.lastAttack >=
-            this.fallingAttackInterval &&
-            this.fallingAttacks.length === 0
-        ) {
-            this.spawnFallingAttacks();
-            this.lastAttack = Date.now();
-        }
-
-        this.updateFallingAttacks();
-    }
-
     spawnFallingAttacks() {
         let character = this.world.character;
-        let arenaWidth = this.world.backgroundObjects[0].width;
+        let arenaWidth = this.getArenaWidth();
 
         let positions = [
             character.x - 150,
@@ -326,9 +361,49 @@ class EndbossFight {
             attack => !attack.finished
         );
 
-        this.world.statusBar.setPercentage(
-            this.world.character.energy
-        );
+        this.updateCharacterHealthBar();
+    }
+
+    changeMusic() {
+        soundManager.stop("backgroundMusic");
+        soundManager.playLoop("endbossMusic");
+        soundManager.playLoop("rain");
+    }
+
+    getArenaWidth() {
+        return this.world.backgroundObjects[0].width;
+    }
+
+    updateCharacterHealthBar() {
+        this.world.statusBar.setEnergy(this.world.character.energy);
+    }
+
+    isCharacterNearBoss() {
+        return this.world.character.x >=
+            this.boss.x - this.triggerDistance;
+    }
+
+    isAttackReady(interval) {
+        return Date.now() - this.lastAttack >= interval;
+    }
+
+    draw(ctx) {
+        if (!this.active || !this.rain) return;
+
+        this.rain.update();
+        this.rain.draw(ctx);
+
+        this.drawFallingAttacks(ctx);
+        this.drawBossHealthBar(ctx);
+        this.transition.draw(ctx);
+        this.finalScene.draw(ctx);
+    }
+
+    drawBossHealthBar(ctx) {
+        if (!this.boss || !this.bossHealthBar) return;
+
+        this.bossHealthBar.setEnergy(this.boss.energy);
+        this.bossHealthBar.draw(ctx);
     }
 
     drawFallingAttacks(ctx) {
@@ -341,53 +416,5 @@ class EndbossFight {
         });
 
         ctx.restore();
-    }
-
-    updatePhaseThree() {
-        if (!this.phaseThreeIntroStarted) {
-
-            if (this.world.character.x < this.boss.x - 150) {
-                return;
-            }
-
-            this.phaseThreeIntroStarted = true;
-
-            this.transition.start(
-                3,
-                this.boss.x,
-                [
-                    "KÖNNEN SIE NICHT MAL EINEN KURZEN AUGENBLICK",
-                    "DEN MUND HALTEN!1!1!"
-                ],
-                "merzRageStart"
-            );
-
-            return;
-        }
-
-        if (!this.boss.isEnraged) {
-            this.boss.startRage();
-        }
-
-        this.boss.rageMovement();
-    }
-
-    startFinalSpeech() {
-        if (this.finalSpeechStarted) return;
-
-        this.finalSpeechStarted = true;
-
-        this.boss.isEnraged = false;
-        this.boss.isWalking = false;
-        this.boss.hurtUntil = 0;
-
-        this.transition.start(
-            4,
-            this.boss.x,
-            [
-                "ES IST EINE UNVERSCHÄMTHEIT !!!111!1!!!!"
-            ],
-            "merzFinal"
-        );
     }
 }

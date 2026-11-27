@@ -17,6 +17,7 @@ class Endboss extends MovableObject {
     deathStarted = false;
     deathAnimationIndex = 0;
     deathAnimationFinished = false;
+    hurtUntil = 0;
 
     offset = {
         top: 10,
@@ -58,52 +59,48 @@ class Endboss extends MovableObject {
         "./assets/merz/ko/ko_05.png"
     ];
 
-    hurtUntil = 0;
-
     constructor() {
-        super().loadImage(this.IMAGES_IDLE[0]);
+        super();
+
+        this.loadImage(this.IMAGES_IDLE[0]);
         this.loadImages(this.IMAGES_IDLE);
         this.loadImages(this.IMAGES_THROWING);
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_HURT);
         this.loadImages(this.IMAGES_DEAD);
+
         this.animate();
     }
 
     animate() {
         const animationInterval = setInterval(() => {
+
             if (this.isDead()) {
-
-                if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
-
-                    this.img = this.imageCache[
-                        this.IMAGES_DEAD[this.deathAnimationIndex]
-                    ];
-
-                    this.deathAnimationIndex++;
-
-                } else {
-                    this.deathAnimationFinished = true;
-                    clearInterval(animationInterval);
-                }
-
-                return;
-            }
-
-            if (this.isHurt()) {
+                this.playDeathAnimation(animationInterval);
+            } else if (this.isHurt()) {
                 this.playAnimation(this.IMAGES_HURT);
+            } else if (this.isThrowing) {
                 return;
-            }
-
-            if (this.isThrowing) return;
-
-            if (this.isWalking) {
+            } else if (this.isWalking) {
                 this.playAnimation(this.IMAGES_WALKING);
             } else {
                 this.playAnimation(this.IMAGES_IDLE);
             }
 
         }, 120);
+    }
+
+    playDeathAnimation(animationInterval) {
+        if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
+            this.img = this.imageCache[
+                this.IMAGES_DEAD[this.deathAnimationIndex]
+            ];
+
+            this.deathAnimationIndex++;
+        } else {
+            this.deathAnimationFinished = true;
+            clearInterval(animationInterval);
+        }
     }
 
     throwAnimation(onThrow) {
@@ -163,18 +160,16 @@ class Endboss extends MovableObject {
         return false;
     }
 
+    rageMovement() {
+        if (!this.isEnraged || this.isDead()) return;
+
+        this.x = Math.max(0, this.x - this.rageSpeed);
+    }
+
     takeEggHit() {
         this.energy = Math.max(0, this.energy - 1);
         this.hurtUntil = Date.now() + 150;
         this.img = this.imageCache[this.IMAGES_HURT[0]];
-    }
-
-    isHurt() {
-        return Date.now() < this.hurtUntil;
-    }
-
-    isDead() {
-        return this.energy <= 0 && this.deathStarted;
     }
 
     startDeath() {
@@ -190,10 +185,12 @@ class Endboss extends MovableObject {
         this.otherDirection = true;
     }
 
-    rageMovement() {
-        if (!this.isEnraged || this.isDead()) return;
+    isHurt() {
+        return Date.now() < this.hurtUntil;
+    }
 
-        this.x = Math.max(0, this.x - this.rageSpeed);
+    isDead() {
+        return this.energy <= 0 && this.deathStarted;
     }
 
     draw(ctx) {

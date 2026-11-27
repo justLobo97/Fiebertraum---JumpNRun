@@ -1,23 +1,47 @@
 class World {
 
+    canvas;
+    ctx;
+    keyboard;
+
+    collisions;
+    renderer;
+
+    introScene;
+    bossScene;
+    ikkimelScene;
+    endbossFight;
+
+    currentLevel = 1;
+    camera_x = 0;
+    level_end_x = 0;
+
+    gameOver = false;
+    gameOverDelay = 600;
+
+    eggCount = 0;
+    canThrow = true;
+    throwCooldown = 300;
+
     character = new Character();
+    statusBar = new StatusBar();
+
+    backgroundObjects = [];
+    throwableObjects = [];
+
     enemies = [
         new PatrolEnemy("talahon1", 300, "talahon1Dead"),
         new PatrolEnemy("talahon2", 600, "talahon2Dead"),
         new PatrolEnemy("linke", 900, "linkeDead"),
         new PatrolEnemy("linke2", 1700, "linke2Dead"),
         new Ikkimel(),
-        new Friedrich(),
+        new Friedrich()
     ];
 
-    eggs = [
-        new CollectableEgg(400, 430),
-        new CollectableEgg(600, 430),
-        new CollectableEgg(850, 430),
-        new CollectableEgg(1000, 430),
-        new CollectableEgg(1200, 430),
-        new CollectableEgg(1400, 430),
-        new CollectableEgg(1600, 430),
+    eggs = [];
+
+    eggPositions = [
+        400, 600, 850, 1000, 1200, 1400, 1600
     ];
 
     schnitzels = [
@@ -25,35 +49,19 @@ class World {
         new CollectableSchnitzel(2000, 425)
     ];
 
-    currentLevel = 1;
-    eggCount = 0;
-    backgroundObjects = [];
-    ctx;
-    canvas;
-    camera_x = 0;
-    keyboard;
-    level_end_x = 0;
-    backgroundMusic = new Audio("./audio/beat.mp3");
-    statusBar = new StatusBar();
-    throwableObjects = [];
-    canThrow = true;
-    gameOver = false;
-
     constructor(canvas, keyboard) {
-        this.ctx = canvas.getContext("2d");
         this.canvas = canvas;
-
+        this.ctx = canvas.getContext("2d");
         this.keyboard = keyboard;
-        this.loadBackgrounds();
-        this.setWorld();
 
-        this.bossScene = new BossScene(this);
-        this.introScene = new IntroScene(this);
-        this.ikkimelScene = new IkkimelScene(this);
-        this.endbossFight = new EndbossFight(this);
+        this.loadBackgrounds();
+        this.spawnEggs();
+        this.setWorld();
+        this.initScenes();
 
         this.collisions = new WorldCollisions(this);
         this.renderer = new WorldRenderer(this);
+
         this.renderer.draw();
         this.run();
     }
@@ -66,90 +74,96 @@ class World {
         });
     }
 
-    showGameOver() {
-        this.backgroundMusic.pause();
+    initScenes() {
+        this.introScene = new IntroScene(this);
+        this.bossScene = new BossScene(this);
+        this.ikkimelScene = new IkkimelScene(this);
+        this.endbossFight = new EndbossFight(this);
+    }
 
-        soundManager.stop("ikkimelBoss");
-        soundManager.stop("endbossMusic");
-        soundManager.stop("rain");
-        soundManager.stop("running");
-
-        soundManager.playLoop("gameOver");
-
-        document.getElementById("game-over")
-            .classList.remove("hidden");
-
-        document.getElementById("touch-controls")
-            ?.classList.add("hidden");
+    spawnEggs() {
+        this.eggPositions.forEach(x => {
+            this.eggs.push(new CollectableEgg(x, 430));
+        });
     }
 
     run() {
         setInterval(() => {
             if (!this.gameOver && !this.character.isDead()) {
-                this.collisions.checkCollisions();
-                this.collisions.checkEggCollection();
-                this.collisions.checkSchnitzelCollection();
-                this.collisions.checkEggHits();
-                this.introScene.checkTrigger();
-                this.ikkimelScene.checkTrigger();
-                this.ikkimelScene.checkBossDefeated();
-                this.bossScene.checkTrigger();
-                this.checkLevelTransition();
-                this.endbossFight.update();
+                this.updateGame();
             }
 
-            // Death-Sounds der Gegner
-            this.enemies.forEach(enemy => {
-                enemy.playDeathSound();
-            });
+            this.checkDeathSounds();
+            this.checkGameOver();
 
-            // Death-Sound von Character
-            this.character.playDeathSound();
-
-            if (this.character.isDead() && !this.gameOver) {
-                this.gameOver = true;
-
-                setTimeout(() => {
-                    this.showGameOver();
-                }, 600);
-            }
         }, 1000 / 60);
     }
 
+    updateGame() {
+        this.updateCollisions();
+        this.updateScenes();
+        this.checkLevelTransition();
+        this.endbossFight.update();
+    }
+
+    updateCollisions() {
+        this.collisions.checkCollisions();
+        this.collisions.checkEggCollection();
+        this.collisions.checkSchnitzelCollection();
+        this.collisions.checkEggHits();
+    }
+
+    updateScenes() {
+        this.introScene.checkTrigger();
+        this.ikkimelScene.checkTrigger();
+        this.ikkimelScene.checkBossDefeated();
+        this.bossScene.checkTrigger();
+    }
+
     checkThrowObjects() {
-        if (
+        if (!this.canThrowEgg()) return;
+
+        this.eggCount--;
+
+        this.createThrowableEgg();
+        this.startThrowCooldown();
+
+        soundManager.play("throw");
+    }
+
+    canThrowEgg() {
+        return (
             this.keyboard.D &&
             !this.character.isDead() &&
             !this.gameOver &&
-            !this.introScene.active &&
-            !this.ikkimelScene.active &&
-            !this.bossScene.active &&
-            !this.endbossFight?.transition?.active &&
+            !this.character.isDialogueActive() &&
             this.eggCount > 0 &&
             this.canThrow
-        ) {
-            this.canThrow = false;
-            this.eggCount--;
+        );
+    }
 
-            let eggX = this.character.x + 75;
+    createThrowableEgg() {
+        let eggX = this.character.x + 75;
 
-            if (this.character.otherDirection) {
-                eggX = this.character.x - 20;
-            }
-
-            let egg = new ThrowableObject(
-                eggX,
-                this.character.y + 45,
-                this.character.otherDirection
-            );
-
-            this.throwableObjects.push(egg);
-            soundManager.play("throw");
-
-            setTimeout(() => {
-                this.canThrow = true;
-            }, 300);
+        if (this.character.otherDirection) {
+            eggX = this.character.x - 20;
         }
+
+        let egg = new ThrowableObject(
+            eggX,
+            this.character.y + 45,
+            this.character.otherDirection
+        );
+
+        this.throwableObjects.push(egg);
+    }
+
+    startThrowCooldown() {
+        this.canThrow = false;
+
+        setTimeout(() => {
+            this.canThrow = true;
+        }, this.throwCooldown);
     }
 
     removeEgg(egg) {
@@ -169,18 +183,14 @@ class World {
             "./assets/hintergrund/05_Reichstag_Endboss.png"
         ];
 
-        let x = 0;
-
         paths.forEach(path => {
-            let background = new BackgroundObject(path, x);
-
-            background.img.onload = () => {
-                background.width = background.img.naturalWidth;
-
-                this.positionBackgrounds();
-            };
+            let background = new BackgroundObject(path, 0);
 
             this.backgroundObjects.push(background);
+
+            background.onLoaded(() => {
+                this.positionBackgrounds();
+            });
         });
     }
 
@@ -207,4 +217,41 @@ class World {
         }
     }
 
+    checkGameOver() {
+        if (!this.character.isDead() || this.gameOver) return;
+
+        this.gameOver = true;
+
+        setTimeout(() => {
+            this.showGameOver();
+        }, this.gameOverDelay);
+    }
+
+    showGameOver() {
+        this.stopGameSounds();
+
+        soundManager.playLoop("gameOver");
+
+        document.getElementById("game-over")
+            .classList.remove("hidden");
+
+        document.getElementById("touch-controls")
+            ?.classList.add("hidden");
+    }
+
+    checkDeathSounds() {
+        this.enemies.forEach(enemy => {
+            enemy.playDeathSound();
+        });
+
+        this.character.playDeathSound();
+    }
+
+    stopGameSounds() {
+        soundManager.stop("backgroundMusic");
+        soundManager.stop("ikkimelBoss");
+        soundManager.stop("endbossMusic");
+        soundManager.stop("rain");
+        soundManager.stop("running");
+    }
 }
