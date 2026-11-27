@@ -11,6 +11,12 @@ function startGame() {
 
     init();
 
+    initTouchControls();
+
+    document.getElementById("touch-controls")
+        .classList.remove("hidden");
+
+    
     world.backgroundMusic.loop = true;
     world.backgroundMusic.volume = 0.4;
     world.backgroundMusic.muted = !soundEnabled;

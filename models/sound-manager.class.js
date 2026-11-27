@@ -19,13 +19,20 @@ class SoundManager {
         schnitzelCollect: new Audio("./audio/schnitzelcollect.mp3"),
         eggCollect: new Audio("./audio/eggcollect.mp3"),
 
+        merzIntroStart: new Audio("./audio/merz-intro-start.mp3"),
+        merzIntroEnd: new Audio("./audio/merz-intro-end.mp3"),
+        merzPhaseTwo: new Audio("./audio/merzPhaseTwo.mp3"),
+        merzRageStart: new Audio("./audio/merzRage.mp3"),
+        merzFinal: new Audio("./audio/merzFinal.mp3"),
+        trumpFinal: new Audio("./audio/trump.mp3"),
+        aliceFinal: new Audio("./audio/aliceFinal.mp3"),
+
         talahon1Dead: new Audio("./audio/talahon1dead.mp3"),
         talahon2Dead: new Audio("./audio/talahon2dead.mp3"),
         linkeDead: new Audio("./audio/linkedead.mp3"),
         linke2Dead: new Audio("./audio/linke2dead.mp3"),
-        ikkimelDead: new Audio("./audio/ikkimeldead.mp3"),
-        friedrichDead: new Audio("./audio/friedrichdead.mp3"),
-        aliceDead: new Audio("./audio/alicedead.mp3")
+        
+        gameOver: new Audio("./audio/gameOver.mp3")
     };
 
     masterVolume = 0.7;
@@ -34,6 +41,8 @@ class SoundManager {
         Object.values(this.sounds).forEach(sound => {
             sound.volume = this.masterVolume;
         });
+
+        this.sounds.merzPhaseTwo.volume = 1.0;
     }
 
     play(soundName) {

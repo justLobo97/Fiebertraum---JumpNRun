@@ -19,6 +19,7 @@
     <script src="./models/status-bar.class.js"></script>
     <script src="./models/collecatble-egg.class.js"></script>
     <script src="./models/collectable-schnitzel.class.js"></script>
+    <script src="./models/dialogue-box.class.js"></script>
     <script src="./models/boss-scene.class.js"></script>
     <script src="./models/sound-manager.class.js"></script>
     <script src="./models/intro-scene.class.js"></script>
@@ -26,6 +27,8 @@
     <script src="./models/rain.class.js"></script>
     <script src="./models/endboss-transition.class.js"></script>
     <script src="./models/falling-attack.class.js"></script>
+    <script src="./models/donald.class.js"></script>
+    <script src="./models/final-scene.class.js"></script>
     <script src="./models/endboss-fight.class.js"></script>
     <script src="./models/boss-projectile.class.js"></script>
     <script src="./models/world.class.js"></script>
@@ -36,9 +39,26 @@
 
     <script src="./js/game.js"></script>
     <script src="./js/menu.js"></script>
+    <script src="./js/touch-controls.js"></script>
+
 </head>
 
 <body>
+
+    <div id="rotate-screen">
+
+        <h1>FIEBERTRAUM</h1>
+
+        <div class="rotate-icon">📱</div>
+
+        <h2>DREH DEIN HANDY!</h2>
+
+        <p>
+            DER FIEBERTRAUM IST NUR
+            IM QUERFORMAT SPIELBAR.
+        </p>
+
+    </div>
 
     <main class="game-container">
 
@@ -53,6 +73,19 @@
         <div class="canvas-wrapper">
 
             <canvas id="canvas" width="960" height="540"></canvas>
+            <div id="touch-controls" class="hidden">
+
+                <div class="touch-movement">
+                    <button id="touch-left" aria-label="Links">◀</button>
+                    <button id="touch-right" aria-label="Rechts">▶</button>
+                </div>
+
+                <div class="touch-actions">
+                    <button id="touch-jump" aria-label="Springen">↑</button>
+                    <button id="touch-throw" aria-label="Ei werfen">🥚</button>
+                </div>
+
+            </div>
 
             <div id="main-menu" class="main-menu">
                 <div class="crt-indicator">● CH 01 &nbsp; 2026</div>
@@ -93,6 +126,36 @@
                         <button onclick="returnToMenu()">MAIN MENU</button>
                     </div>
                 </div>
+            </div>
+
+            <div id="victory-screen" class="main-menu hidden">
+
+                <div class="crt-indicator">
+                    ● CH 01 &nbsp; 2026
+                </div>
+
+                <span class="victory-indicator">
+                    WAKE UP
+                </span>
+
+                <div class="menu-content victory-content">
+
+                    <div class="victory-heading">
+                        <h1>VICTORY!</h1>
+                    </div>
+
+                    <h2>★ WE MADE IT ★</h2>
+
+                    <p>DU HAST DEN FIEBERTRAUM ÜBERLEBT.</p>
+
+                    <div class="menu-buttons">
+                        <button onclick="returnToMenu()">
+                            BACK TO MENU
+                        </button>
+                    </div>
+
+                </div>
+
             </div>
 
         </div>

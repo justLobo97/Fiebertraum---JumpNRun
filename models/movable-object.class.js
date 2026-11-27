@@ -11,10 +11,17 @@ class MovableObject extends DrawableObject {
 
     applyGravity() {
         setInterval(() => {
+
+            if (
+                this instanceof Character &&
+                this.isEndbossDialogueActive()
+            ) return;
+
             if (this.isAboveGround() || this.speedY > 0) {
                 this.y -= this.speedY;
                 this.speedY -= this.acceleration;
             }
+
         }, 1000 / 25);
     }
 

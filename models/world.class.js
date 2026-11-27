@@ -67,7 +67,19 @@ class World {
 
     showGameOver() {
         this.backgroundMusic.pause();
-        document.getElementById("game-over").classList.remove("hidden");
+
+        soundManager.stop("ikkimelBoss");
+        soundManager.stop("endbossMusic");
+        soundManager.stop("rain");
+        soundManager.stop("running");
+
+        soundManager.playLoop("gameOver");
+
+        document.getElementById("game-over")
+            .classList.remove("hidden");
+
+        document.getElementById("touch-controls")
+            ?.classList.add("hidden");
     }
 
     run() {

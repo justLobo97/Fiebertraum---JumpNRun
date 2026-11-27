@@ -3,7 +3,7 @@ class BossScene {
     world;
     started = false;
     active = false;
-    dialogue = [];
+    dialogueBox = new DialogueBox("FRIEDRICH");
 
     constructor(world) {
         this.world = world;
@@ -56,37 +56,6 @@ class BossScene {
     draw(ctx) {
         if (!this.active) return;
 
-        ctx.save();
-
-        let width = 620;
-        let height = 100;
-        let x = (ctx.canvas.width - width) / 2;
-        let y = 390;
-
-        // Schwarzer Hintergrund
-        ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
-        ctx.fillRect(x, y, width, height);
-
-        // Sprechername
-        ctx.fillStyle = "red";
-        ctx.font = "bold 22px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("FRIEDRICH", ctx.canvas.width / 2, y + 25);
-
-        // Dialog
-        ctx.fillStyle = "white";
-        ctx.font = "18px Arial";
-
-        this.dialogue.forEach((line, index) => {
-            ctx.fillText(
-                line,
-                ctx.canvas.width / 2,
-                y + 55 + index * 25,
-                width - 30
-            );
-        });
-
-        ctx.restore();
+        this.dialogueBox.draw(ctx, this.dialogue);
     }
 }

@@ -14,6 +14,9 @@ class Endboss extends MovableObject {
     isEnraged = false;
     transitionSpeed = 4;
     rageSpeed = 5;
+    deathStarted = false;
+    deathAnimationIndex = 0;
+    deathAnimationFinished = false;
 
     offset = {
         top: 10,
@@ -46,6 +49,15 @@ class Endboss extends MovableObject {
         "./assets/merz/hurt/hurt_00.png"
     ];
 
+    IMAGES_DEAD = [
+        "./assets/merz/ko/ko_00.png",
+        "./assets/merz/ko/ko_01.png",
+        "./assets/merz/ko/ko_02.png",
+        "./assets/merz/ko/ko_03.png",
+        "./assets/merz/ko/ko_04.png",
+        "./assets/merz/ko/ko_05.png"
+    ];
+
     hurtUntil = 0;
 
     constructor() {
@@ -54,13 +66,27 @@ class Endboss extends MovableObject {
         this.loadImages(this.IMAGES_THROWING);
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_HURT);
+        this.loadImages(this.IMAGES_DEAD);
         this.animate();
     }
 
     animate() {
         const animationInterval = setInterval(() => {
             if (this.isDead()) {
-                clearInterval(animationInterval);
+
+                if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
+
+                    this.img = this.imageCache[
+                        this.IMAGES_DEAD[this.deathAnimationIndex]
+                    ];
+
+                    this.deathAnimationIndex++;
+
+                } else {
+                    this.deathAnimationFinished = true;
+                    clearInterval(animationInterval);
+                }
+
                 return;
             }
 
@@ -145,6 +171,17 @@ class Endboss extends MovableObject {
 
     isHurt() {
         return Date.now() < this.hurtUntil;
+    }
+
+    isDead() {
+        return this.energy <= 0 && this.deathStarted;
+    }
+
+    startDeath() {
+        this.deathStarted = true;
+        this.isWalking = false;
+        this.isEnraged = false;
+        this.eggDamageable = false;
     }
 
     startRage() {

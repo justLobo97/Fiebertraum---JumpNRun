@@ -6,6 +6,9 @@ class EndbossTransition {
     targetX = 0;
     dialogue = [];
     dialogueFinished = false;
+    previousMusicVolume = 0;
+    previousRainVolume = 0;
+    dialogueBox = new DialogueBox("FRIEDRICH");
 
     constructor(fight) {
         this.fight = fight;
@@ -29,12 +32,24 @@ class EndbossTransition {
     }
 
     playSpeech(soundName) {
+
+        if (!soundName) {
+            this.endDialogue();
+            return;
+        }
+
         let speech = soundManager.sounds[soundName];
 
         if (!soundEnabled || !speech) {
             setTimeout(() => this.endDialogue(), 4000);
             return;
         }
+
+        this.previousMusicVolume = soundManager.sounds.endbossMusic.volume;
+        this.previousRainVolume = soundManager.sounds.rain.volume;
+
+        soundManager.sounds.endbossMusic.volume = 0.08;
+        soundManager.sounds.rain.volume = 0.1;
 
         speech.currentTime = 0;
 
@@ -52,6 +67,9 @@ class EndbossTransition {
     }
 
     endDialogue() {
+        soundManager.sounds.endbossMusic.volume = this.previousMusicVolume;
+        soundManager.sounds.rain.volume = this.previousRainVolume;
+
         this.dialogue = [];
         this.dialogueFinished = true;
     }
@@ -69,49 +87,32 @@ class EndbossTransition {
 
     finish() {
         this.active = false;
-
         this.fight.phase = this.nextPhase;
-        this.fight.boss.eggDamageable = true;
-        this.fight.lastAttack = Date.now();
+
+        if (this.nextPhase === 4) {
+
+            this.fight.phase = 4;
+            this.fight.boss.startDeath();
+            this.fight.finished = true;
+            this.active = false;
+            return;
+        }
+
+        if (
+            (this.nextPhase === 2 && !this.fight.phaseTwoIntroStarted) ||
+            (this.nextPhase === 3 && !this.fight.phaseThreeIntroStarted)
+        ) {
+            this.fight.boss.eggDamageable = false;
+        } else {
+            this.fight.boss.eggDamageable = true;
+        }
+
+        this.fight.lastAttack = 0;
     }
 
     draw(ctx) {
         if (!this.active || this.dialogueFinished) return;
 
-        ctx.save();
-
-        let width = 700;
-        let height = 110;
-        let x = (ctx.canvas.width - width) / 2;
-        let y = 390;
-
-        ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
-        ctx.fillRect(x, y, width, height);
-
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        ctx.fillStyle = "red";
-        ctx.font = "bold 22px Arial";
-
-        ctx.fillText(
-            "FRIEDRICH",
-            ctx.canvas.width / 2,
-            y + 25
-        );
-
-        ctx.fillStyle = "white";
-        ctx.font = "18px Arial";
-
-        this.dialogue.forEach((line, index) => {
-            ctx.fillText(
-                line,
-                ctx.canvas.width / 2,
-                y + 55 + index * 25,
-                width - 30
-            );
-        });
-
-        ctx.restore();
+        this.dialogueBox.draw(ctx, this.dialogue);
     }
 }

@@ -13,10 +13,15 @@ class EndbossFight {
     transition;
     fallingAttacks = [];
     fallingAttackInterval = 2500;
+    phaseTwoIntroStarted = false;
+    phaseThreeIntroStarted = false;
+    finalSpeechStarted = false;
+    finalScene;
 
     constructor(world) {
         this.world = world;
         this.transition = new EndbossTransition(this);
+        this.finalScene = new FinalScene(this.world);
     }
 
     start() {
@@ -87,6 +92,7 @@ class EndbossFight {
         this.drawFallingAttacks(ctx);
         this.drawBossHealthBar(ctx);
         this.transition.draw(ctx);
+        this.finalScene.draw(ctx);
     }
 
     spawnBoss() {
@@ -114,10 +120,11 @@ class EndbossFight {
                 1,
                 this.boss.x,
                 [
-                    "DU HAST ES ALSO BIS HIERHER GESCHAFFT!",
-                    "ABER HIER IST SCHLUSS!"
+                    "IN MEINER PARTEI HAT NOCH NIE JEMAND GESAGT.",
+                    "DASS DIE MENSCHEN IN DEUTSCHLAND FAUL SIND!",
+                    "ICH AUCH NICHT !!"
                 ],
-                "friedrichPhase1"
+                "merzIntroStart"
             );
         }
     }
@@ -148,10 +155,23 @@ class EndbossFight {
 
     update() {
         if (!this.active || !this.boss) return;
-        if (this.boss.isDead() || this.world.gameOver) return;
+        if (this.world.gameOver) return;
+
+        if (this.boss.deathAnimationFinished) {
+            this.finalScene.start();
+            this.finalScene.update();
+            return;
+        }
+
+        if (this.boss.isDead()) return;
 
         if (this.transition.active) {
             this.transition.update();
+            return;
+        }
+
+        if (this.boss.energy <= 0) {
+            this.startFinalSpeech();
             return;
         }
 
@@ -159,20 +179,12 @@ class EndbossFight {
             this.checkIntro();
             return;
         }
-        
+
         if (this.checkPhase()) return;
 
-        if (this.phase === 1) {
-            this.updatePhaseOne();
-        }
-
-        if (this.phase === 2) {
-            this.updatePhaseTwo();
-        }
-
-        if (this.phase === 3) {
-            this.updatePhaseThree();
-        }
+        if (this.phase === 1) this.updatePhaseOne();
+        if (this.phase === 2) this.updatePhaseTwo();
+        if (this.phase === 3) this.updatePhaseThree();
 
         this.updateProjectiles();
     }
@@ -222,10 +234,11 @@ class EndbossFight {
                 2,
                 arenaWidth * 0.75,
                 [
-                    "JETZT REICHT ES MIR!",
-                    "DAS WIRST DU NOCH BEREUEN!"
+                    "NEIN, NEIN, NEIN, NEIN, NEIN",
+                    "NEIN, NEIN, NEIN, NEIN, NEIN",
+                    "WISSEN SIE - NEIN"
                 ],
-                "friedrichPhase2"
+                "merzIntroEnd"
             );
 
             return true;
@@ -235,11 +248,8 @@ class EndbossFight {
             this.transition.start(
                 3,
                 arenaWidth - this.boss.width - 20,
-                [
-                    "ICH HABE GENUG VON DIESEM ZIRKUS!",
-                    "JETZT BIST DU DRAN!"
-                ],
-                "friedrichPhase3"
+                [],
+                null
             );
 
             return true;
@@ -256,6 +266,26 @@ class EndbossFight {
     }
 
     updatePhaseTwo() {
+        if (!this.phaseTwoIntroStarted) {
+
+            if (this.world.character.x < this.boss.x - 150) {
+                return;
+            }
+
+            this.phaseTwoIntroStarted = true;
+
+            this.transition.start(
+                2,
+                this.boss.x,
+                [
+                    "FRIEDEN - GIBT'S AUF JEDEM FRIEDHOF!"
+                ],
+                "merzPhaseTwo"
+            );
+
+            return;
+        }
+
         if (
             Date.now() - this.lastAttack >=
             this.fallingAttackInterval &&
@@ -314,10 +344,50 @@ class EndbossFight {
     }
 
     updatePhaseThree() {
+        if (!this.phaseThreeIntroStarted) {
+
+            if (this.world.character.x < this.boss.x - 150) {
+                return;
+            }
+
+            this.phaseThreeIntroStarted = true;
+
+            this.transition.start(
+                3,
+                this.boss.x,
+                [
+                    "KÖNNEN SIE NICHT MAL EINEN KURZEN AUGENBLICK",
+                    "DEN MUND HALTEN!1!1!"
+                ],
+                "merzRageStart"
+            );
+
+            return;
+        }
+
         if (!this.boss.isEnraged) {
             this.boss.startRage();
         }
 
         this.boss.rageMovement();
+    }
+
+    startFinalSpeech() {
+        if (this.finalSpeechStarted) return;
+
+        this.finalSpeechStarted = true;
+
+        this.boss.isEnraged = false;
+        this.boss.isWalking = false;
+        this.boss.hurtUntil = 0;
+
+        this.transition.start(
+            4,
+            this.boss.x,
+            [
+                "ES IST EINE UNVERSCHÄMTHEIT !!!111!1!!!!"
+            ],
+            "merzFinal"
+        );
     }
 }

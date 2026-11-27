@@ -5,7 +5,7 @@ class IkkimelScene {
     active = false;
     finished = false;
     bossMusicStarted = false;
-
+    dialogueBox = new DialogueBox("IKKIMEL");
     dialogue = [
         "DIE PERSON, DIE JETZT AM LAUTESTEN SCHREIT",
         "EINER VON EUCH DARF DANN VOR MIR ANGEPISST WERDEN!"
@@ -106,36 +106,7 @@ class IkkimelScene {
 
         if (!this.active) return;
 
-        ctx.save();
-
-        let width = 620;
-        let height = 100;
-        let x = (ctx.canvas.width - width) / 2;
-        let y = 390;
-
-        ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
-        ctx.fillRect(x, y, width, height);
-
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        ctx.fillStyle = "red";
-        ctx.font = "bold 22px Arial";
-        ctx.fillText("IKKIMEL", ctx.canvas.width / 2, y + 25);
-
-        ctx.fillStyle = "white";
-        ctx.font = "18px Arial";
-
-        this.dialogue.forEach((line, index) => {
-            ctx.fillText(
-                line,
-                ctx.canvas.width / 2,
-                y + 55 + index * 25,
-                width - 30
-            );
-        });
-
-        ctx.restore();
+        this.dialogueBox.draw(ctx, this.dialogue);
     }
 
     drawBossHealthBar(ctx) {

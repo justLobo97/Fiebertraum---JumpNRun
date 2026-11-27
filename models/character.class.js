@@ -64,7 +64,8 @@ class Character extends MovableObject {
                 this.world.bossScene?.active ||
                 this.world.introScene?.active ||
                 this.world.ikkimelScene?.active ||
-                this.world.endbossFight?.transition?.active
+                this.isEndbossDialogueActive()
+
             ) {
                 return;
             }
@@ -124,7 +125,7 @@ class Character extends MovableObject {
                 !this.world.bossScene?.active &&
                 !this.world.introScene?.active &&
                 !this.world.ikkimelScene?.active &&
-                !this.world.endbossFight?.transition?.active &&
+                !this.isEndbossDialogueActive() &&
                 (this.world.keyboard.RIGHT || this.world.keyboard.LEFT)
             ) {
                 this.playAnimation(this.IMAGES_WALKING);
@@ -146,7 +147,7 @@ class Character extends MovableObject {
             !this.world.bossScene?.active &&
             !this.world.introScene?.active &&
             !this.world.ikkimelScene?.active &&
-            !this.world.endbossFight?.transition?.active
+            !this.isEndbossDialogueActive()
         );
 
         if (isWalking) {
@@ -182,5 +183,13 @@ class Character extends MovableObject {
     jump() {
         this.speedY = 18;
         soundManager.play("jump");
+    }
+
+    isEndbossDialogueActive() {
+        let fight = this.world?.endbossFight;
+
+        return fight?.transition?.active ||
+            fight?.finalSpeechStarted ||
+            fight?.finalScene?.started;
     }
 }
