@@ -1,3 +1,6 @@
+/**
+ * Handles collisions, item collection and damage in the game world.
+ */
 class WorldCollisions {
 
     world;
@@ -6,10 +9,16 @@ class WorldCollisions {
     stompTolerance = 50;
     stompBounceSpeed = 12;
 
+    /**
+     * Initializes the collision handler with the game world.
+     */
     constructor(world) {
         this.world = world;
     }
 
+    /**
+     * Checks for collisions between the character and enemies.
+     */
     checkCollisions() {
         if (this.world.endbossFight?.transition?.active) return;
 
@@ -21,6 +30,9 @@ class WorldCollisions {
         });
     }
 
+    /**
+     * Handles enemy collisions and applies damage or a stomp hit.
+     */
     handleEnemyCollision(enemy) {
         if (this.isStompHit(enemy)) {
             enemy.energy = 0;
@@ -31,6 +43,9 @@ class WorldCollisions {
         }
     }
 
+    /**
+     * Checks if the character lands on a patrol enemy from above.
+     */
     isStompHit(enemy) {
         let character = this.world.character;
 
@@ -47,6 +62,9 @@ class WorldCollisions {
         );
     }
 
+    /**
+     * Checks if the character touches a collectable egg.
+     */
     checkEggCollection() {
         this.world.eggs.forEach(egg => {
             if (egg.collected) return;
@@ -56,6 +74,9 @@ class WorldCollisions {
         });
     }
 
+    /**
+     * Collects an egg, increases the egg count and plays the collection sound.
+     */
     collectEgg(egg) {
         this.world.eggCount++;
         egg.collected = true;
@@ -65,6 +86,9 @@ class WorldCollisions {
         this.respawnEgg(egg);
     }
 
+    /**
+     * Respawns an egg after a delay if respawns are still available.
+     */
     respawnEgg(egg) {
         if (egg.respawnsLeft <= 0) return;
 
@@ -75,6 +99,9 @@ class WorldCollisions {
         }, this.eggRespawnTime);
     }
 
+    /**
+     * Checks if thrown eggs hit enemies that can take egg damage.
+     */
     checkEggHits() {
         this.world.throwableObjects.forEach(egg => {
             this.world.enemies.forEach(enemy => {
@@ -88,6 +115,9 @@ class WorldCollisions {
         });
     }
 
+    /**
+     * Damages the enemy, plays the hit sound and removes the thrown egg.
+     */
     handleEggHit(egg, enemy) {
         egg.hasHit = true;
 
@@ -98,6 +128,9 @@ class WorldCollisions {
         this.world.removeEgg(egg);
     }
 
+    /**
+     * Checks if the character touches a collectable schnitzel.
+     */
     checkSchnitzelCollection() {
         this.world.schnitzels.forEach(schnitzel => {
             if (schnitzel.collected) return;
@@ -107,6 +140,9 @@ class WorldCollisions {
         });
     }
 
+    /**
+     * Collects a schnitzel and fully restores the character's energy.
+     */
     collectSchnitzel(schnitzel) {
         schnitzel.collected = true;
 
@@ -117,6 +153,9 @@ class WorldCollisions {
         this.updateHealthBar();
     }
 
+    /**
+     * Updates the health bar with the character's current energy.
+     */
     updateHealthBar() {
         this.world.statusBar.setEnergy(this.world.character.energy);
     }

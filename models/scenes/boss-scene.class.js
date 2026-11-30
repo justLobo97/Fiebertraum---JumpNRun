@@ -1,3 +1,6 @@
+/**
+ * Manages Friedrich's dialogue scene and escape sequence.
+ */
 class BossScene extends Scene {
 
     triggerDistance = 150;
@@ -8,10 +11,16 @@ class BossScene extends Scene {
         "DANN WIRD DAS MIT WORK-LIFE-BALANCE UND 4-TAGE-WOCHE NICHT GEHEN!"
     ];
 
+    /**
+     * Initializes the boss scene with Friedrich as the speaker.
+     */
     constructor(world) {
         super(world, "FRIEDRICH");
     }
 
+    /**
+     * Starts the scene when the character approaches Friedrich.
+     */
     checkTrigger() {
         if (this.started) return;
 
@@ -24,6 +33,9 @@ class BossScene extends Scene {
         }
     }
 
+    /**
+     * Starts the dialogue, plays the speech and schedules the scene ending.
+     */
     start() {
         super.start();
 
@@ -34,6 +46,9 @@ class BossScene extends Scene {
         }, this.dialogueDuration);
     }
 
+    /**
+     * Ends the dialogue, stops the speech and starts Friedrich's escape.
+     */
     end() {
         super.end();
 
@@ -43,6 +58,9 @@ class BossScene extends Scene {
         this.startEscape();
     }
 
+    /**
+     * Plays the escape sound and makes Friedrich run to the right.
+     */
     startEscape() {
         let friedrich = this.getFriedrich();
 
@@ -52,6 +70,9 @@ class BossScene extends Scene {
         friedrich.escapeRight();
     }
 
+    /**
+     * Finds Friedrich in the enemy array.
+     */
     getFriedrich() {
         return this.world.enemies.find(
             enemy => enemy instanceof Friedrich

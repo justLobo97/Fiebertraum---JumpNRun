@@ -1,3 +1,6 @@
+/**
+ * Manages Ikkimel's introductory dialogue, boss music and health bar.
+ */
 class IkkimelScene extends Scene {
 
     triggerDistance = 150;
@@ -10,11 +13,16 @@ class IkkimelScene extends Scene {
         "EINER VON EUCH DARF DANN VOR MIR ANGEPISST WERDEN!"
     ];
 
+    /**
+     * Initializes the boss scene with Ikkimel as the speaker.
+     */
     constructor(world) {
         super(world, "IKKIMEL");
     }
 
-
+    /**
+     * Starts the scene when the character approaches Ikkimel after the intro scene.
+     */
     checkTrigger() {
         if (this.started) return;
         if (!this.world.introScene?.finished) return;
@@ -29,6 +37,9 @@ class IkkimelScene extends Scene {
         }
     }
 
+    /**
+     * Starts the scene, pauses the background music and plays Ikkimel's speech.
+     */
     start() {
         super.start();
 
@@ -41,6 +52,9 @@ class IkkimelScene extends Scene {
         );
     }
 
+    /**
+     * Ends the dialogue, activates Ikkimel's rage mode and starts the boss music.
+     */
     endDialogue() {
         if (this.finished) return;
 
@@ -56,6 +70,9 @@ class IkkimelScene extends Scene {
         this.startBossMusic();
     }
 
+    /**
+     * Checks if Ikkimel is defeated and restores the background music.
+     */
     checkBossDefeated() {
         if (!this.bossMusicStarted) return;
 
@@ -69,23 +86,35 @@ class IkkimelScene extends Scene {
         }
     }
 
+    /**
+     * Starts Ikkimel's looping boss music.
+     */
     startBossMusic() {
         this.bossMusicStarted = true;
         soundManager.playLoop("ikkimelBoss");
     }
 
+    /**
+     * Finds Ikkimel in the enemy array.
+     */
     getIkkimel() {
         return this.world.enemies.find(
             enemy => enemy instanceof Ikkimel
         );
     }
 
+    /**
+     * Draws the boss health bar and the scene dialogue.
+     */
     draw(ctx) {
         this.drawBossHealthBar(ctx);
 
         super.draw(ctx);
     }
 
+    /**
+     * Draws Ikkimel's health bar during the active boss fight in the first level.
+     */
     drawBossHealthBar(ctx) {
         if (!this.finished) return;
         if (this.world.currentLevel !== 1) return;

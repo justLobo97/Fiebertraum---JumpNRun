@@ -1,3 +1,6 @@
+/**
+ * Manages the health bar, name and portrait of a character or boss.
+ */
 class UnitFrame extends DrawableObject {
 
     name;
@@ -14,6 +17,9 @@ class UnitFrame extends DrawableObject {
     barWidth = 250;
     barHeight = 25;
 
+    /**
+     * Initializes the unit frame and loads the character portrait.
+     */
     constructor(name, maxEnergy, color, portraitPath, mirrored = false) {
         super();
 
@@ -27,10 +33,16 @@ class UnitFrame extends DrawableObject {
         this.portrait.src = portraitPath;
     }
 
+    /**
+     * Updates the energy value within the allowed health range.
+     */
     setEnergy(energy) {
         this.energy = Math.max(0, Math.min(energy, this.maxEnergy));
     }
 
+    /**
+     * Scales and draws the complete unit frame.
+     */
     draw(ctx) {
         ctx.save();
 
@@ -46,6 +58,9 @@ class UnitFrame extends DrawableObject {
         ctx.restore();
     }
 
+    /**
+     * Draws the frame background, gradient and border.
+     */
     drawFrame(ctx) {
         let x = this.getBarX();
         let y = this.y + 8;
@@ -67,6 +82,9 @@ class UnitFrame extends DrawableObject {
         ctx.fillRect(x + 5, y + 5, this.barWidth, 20);
     }
 
+    /**
+     * Draws the character's name inside the unit frame.
+     */
     drawName(ctx) {
         ctx.font = "bold 16px Georgia";
         ctx.fillStyle = "#e9d8a2";
@@ -79,6 +97,9 @@ class UnitFrame extends DrawableObject {
         );
     }
 
+    /**
+     * Calculates the health percentage and draws all health bar elements.
+     */
     drawHealth(ctx) {
         let x = this.getBarX() + 5;
         let y = this.y + 37;
@@ -90,11 +111,17 @@ class UnitFrame extends DrawableObject {
         this.drawHealthText(ctx, x, y, percentage);
     }
 
+    /**
+     * Draws the empty health bar background.
+     */
     drawHealthBackground(ctx, x, y) {
         ctx.fillStyle = "#151515";
         ctx.fillRect(x, y, this.barWidth, this.barHeight);
     }
 
+    /**
+     * Fills the health bar according to the current health percentage.
+     */
     drawHealthFill(ctx, x, y, percentage) {
         ctx.fillStyle = this.createHealthGradient(ctx, x, y);
 
@@ -106,6 +133,9 @@ class UnitFrame extends DrawableObject {
         );
     }
 
+    /**
+     * Draws the border around the health bar.
+     */
     drawHealthBorder(ctx, x, y) {
         ctx.strokeStyle = "#080808";
         ctx.lineWidth = 2;
@@ -113,6 +143,9 @@ class UnitFrame extends DrawableObject {
         ctx.strokeRect(x, y, this.barWidth, this.barHeight);
     }
 
+    /**
+     * Displays the current health as a normalized value out of 100.
+     */
     drawHealthText(ctx, x, y, percentage) {
         let displayEnergy = Math.round(percentage * 100);
         let healthText = displayEnergy + " / 100";
@@ -129,6 +162,9 @@ class UnitFrame extends DrawableObject {
         ctx.fillText(healthText, centerX, y + 18);
     }
 
+    /**
+     * Creates a green or red gradient for the health bar.
+     */
     createHealthGradient(ctx, x, y) {
         let gradient = ctx.createLinearGradient(
             x, y, x, y + this.barHeight
@@ -147,6 +183,9 @@ class UnitFrame extends DrawableObject {
         return gradient;
     }
 
+    /**
+     * Positions and draws the character portrait with its circular frame.
+     */
     drawPortrait(ctx) {
         let x = this.mirrored ? this.x + 290 : this.x + 30;
         let y = this.y + 38;
@@ -157,6 +196,9 @@ class UnitFrame extends DrawableObject {
         this.drawPortraitImage(ctx, x, y);
     }
 
+    /**
+     * Draws the portrait image inside a circular clipping area.
+     */
     drawPortraitImage(ctx, x, y) {
         ctx.save();
 
@@ -174,10 +216,16 @@ class UnitFrame extends DrawableObject {
         ctx.restore();
     }
 
+    /**
+     * Returns the horizontal bar position based on the frame orientation.
+     */
     getBarX() {
         return this.mirrored ? this.x : this.x + 60;
     }
 
+    /**
+     * Draws a filled circle with the specified position, radius and color.
+     */
     drawCircle(ctx, x, y, radius, color) {
         ctx.beginPath();
         ctx.arc(x, y, radius, 0, Math.PI * 2);

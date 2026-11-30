@@ -1,3 +1,6 @@
+/**
+ * Manages the final dialogue scene and displays the victory screen.
+ */
 class FinalScene extends Scene {
 
     trump;
@@ -25,11 +28,16 @@ class FinalScene extends Scene {
         "NIEMAND GEHT AN MEIN SCHNITZEL"
     ];
 
+    /**
+     * Initializes the final scene with Donald as the first speaker.
+     */
     constructor(world) {
         super(world, "DONALD");
     }
 
-
+    /**
+     * Starts the final scene and spawns Trump.
+     */
     start() {
         if (this.started) return;
 
@@ -38,6 +46,9 @@ class FinalScene extends Scene {
         this.spawnTrump();
     }
 
+    /**
+     * Ends the final scene and displays the victory screen after a delay.
+     */
     finish() {
         if (this.finished) return;
 
@@ -51,6 +62,9 @@ class FinalScene extends Scene {
         }, this.victoryDelay);
     }
 
+    /**
+     * Spawns Trump outside the visible screen and sets his target position.
+     */
     spawnTrump() {
         let screenRight =
             -this.world.camera_x + this.world.canvas.width;
@@ -59,6 +73,9 @@ class FinalScene extends Scene {
         this.targetX = this.world.character.x + this.stopDistance;
     }
 
+    /**
+     * Updates Trump's movement and starts the dialogue when he reaches his target.
+     */
     update() {
         if (!this.active || this.dialogueActive) return;
         if (this.trumpDialogueStarted) return;
@@ -69,6 +86,9 @@ class FinalScene extends Scene {
         }
     }
 
+    /**
+     * Starts Trump's dialogue and reduces the background sound volumes.
+     */
     startDialogue() {
         this.dialogueActive = true;
 
@@ -76,6 +96,9 @@ class FinalScene extends Scene {
         this.playSpeech();
     }
 
+    /**
+     * Starts Alice's dialogue after a short delay.
+     */
     startAliceDialogue() {
         this.dialogueActive = false;
 
@@ -87,6 +110,9 @@ class FinalScene extends Scene {
         }, this.dialogueDelay);
     }
 
+    /**
+     * Plays Trump's speech and starts Alice's dialogue when it finishes.
+     */
     playSpeech() {
         soundManager.playSpeech(
             "trumpFinal",
@@ -96,6 +122,9 @@ class FinalScene extends Scene {
         );
     }
 
+    /**
+     * Plays Alice's speech and finishes the scene when it ends.
+     */
     playAliceSpeech() {
         soundManager.playSpeech(
             "aliceFinal",
@@ -105,11 +134,17 @@ class FinalScene extends Scene {
         );
     }
 
+    /**
+     * Reduces the boss music and rain volume during dialogue.
+     */
     lowerBackgroundSounds() {
         soundManager.sounds.endbossMusic.volume = 0.03;
         soundManager.sounds.rain.volume = 0.02;
     }
 
+    /**
+     * Restores the boss music volume and stops the rain sound.
+     */
     restoreBackgroundSounds() {
         soundManager.sounds.endbossMusic.volume =
             soundManager.masterVolume;
@@ -117,6 +152,9 @@ class FinalScene extends Scene {
         soundManager.stop("rain");
     }
 
+    /**
+     * Displays the victory screen and hides the touch controls and sound button.
+     */
     showVictoryScreen() {
         document.getElementById("victory-screen")
             .classList.remove("hidden");
@@ -128,6 +166,9 @@ class FinalScene extends Scene {
             .classList.add("hidden");
     }
 
+    /**
+     * Draws Trump and the currently active dialogue.
+     */
     draw(ctx) {
         if (!this.started || !this.trump) return;
 
@@ -138,6 +179,9 @@ class FinalScene extends Scene {
         }
     }
 
+    /**
+     * Draws Trump's mirrored image relative to the camera position.
+     */
     drawTrump(ctx) {
         ctx.save();
 
@@ -156,6 +200,9 @@ class FinalScene extends Scene {
         ctx.restore();
     }
 
+    /**
+     * Draws the dialogue box of the currently speaking character.
+     */
     drawDialogue(ctx) {
         if (this.aliceSpeaking) {
             this.aliceDialogueBox.draw(ctx, this.aliceDialogue);

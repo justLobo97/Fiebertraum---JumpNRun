@@ -1,3 +1,6 @@
+/**
+ * Initializes the touch controls and assigns their corresponding keyboard keys.
+ */
 function initTouchControls() {
     bindTouchButton("touch-left", "LEFT");
     bindTouchButton("touch-right", "RIGHT");
@@ -5,6 +8,9 @@ function initTouchControls() {
     bindTouchButton("touch-throw", "D");
 }
 
+/**
+ * Registers pointer events for pressing and releasing a touch button.
+ */
 function bindTouchButton(id, key) {
     let button = document.getElementById(id);
 
@@ -25,6 +31,9 @@ function bindTouchButton(id, key) {
     });
 }
 
+/**
+ * Activates the corresponding keyboard state and handles egg throwing.
+ */
 function pressTouchButton(event, button, key) {
     event.preventDefault();
 
@@ -38,6 +47,9 @@ function pressTouchButton(event, button, key) {
     }
 }
 
+/**
+ * Resets the keyboard state and removes the button's pressed appearance.
+ */
 function releaseTouchButton(button, key) {
     keyboard[key] = false;
     button.classList.remove("pressed");

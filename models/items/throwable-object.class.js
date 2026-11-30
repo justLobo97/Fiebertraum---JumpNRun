@@ -1,3 +1,6 @@
+/**
+ * Represents a throwable egg with movement, gravity and ground impact.
+ */
 class ThrowableObject extends MovableObject {
 
     width = 55;
@@ -10,6 +13,9 @@ class ThrowableObject extends MovableObject {
     hasHit = false;
     hasHitGround = false;
 
+    /**
+     * Initializes the throwable egg and starts its throwing movement.
+     */
     constructor(x, y, otherDirection, world) {
         super();
 
@@ -23,6 +29,9 @@ class ThrowableObject extends MovableObject {
         this.throw();
     }
 
+    /**
+     * Controls the egg's throwing trajectory and removes it upon ground impact.
+     */
     throw() {
         let throwInterval = setInterval(() => {
 
@@ -52,6 +61,9 @@ class ThrowableObject extends MovableObject {
         }, 40);
     }
 
+    /**
+     * Always returns true to bypass the inherited ground check.
+     */
     isAboveGround() {
         return true;
     }

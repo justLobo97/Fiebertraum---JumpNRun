@@ -1,3 +1,6 @@
+/**
+ * Represents a collectable egg that can respawn after collection.
+ */
 class CollectableEgg extends DrawableObject {
 
     width = 50;
@@ -5,6 +8,9 @@ class CollectableEgg extends DrawableObject {
     collected = false;
     respawnsLeft = 1;
 
+    /**
+     * Initializes the egg, loads its image and sets its position.
+     */
     constructor(x, y) {
         super();
 

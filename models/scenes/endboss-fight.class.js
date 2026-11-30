@@ -1,3 +1,6 @@
+/**
+ * Manages the final boss fight, attack phases, transitions and arena effects.
+ */
 class EndbossFight {
 
     world;
@@ -31,12 +34,18 @@ class EndbossFight {
         850, 1000, 1150, 1300, 1450, 1600
     ];
 
+    /**
+     * Initializes the boss fight, phase transitions and final scene.
+     */
     constructor(world) {
         this.world = world;
         this.transition = new EndbossTransition(this);
         this.finalScene = new FinalScene(this.world);
     }
 
+    /**
+     * Starts the final boss fight and prepares the arena.
+     */
     start() {
         if (this.active || this.finished) return;
 
@@ -55,6 +64,9 @@ class EndbossFight {
         this.lastAttack = Date.now();
     }
 
+    /**
+     * Removes all existing objects and enemies from the game world.
+     */
     clearWorld() {
         this.world.backgroundObjects = [];
         this.world.enemies = [];
@@ -63,6 +75,9 @@ class EndbossFight {
         this.world.throwableObjects = [];
     }
 
+    /**
+     * Resets the character's position, direction and camera position.
+     */
     resetCharacter() {
         this.world.character.x = 100;
         this.world.character.speedY = 0;
@@ -70,6 +85,9 @@ class EndbossFight {
         this.world.camera_x = 0;
     }
 
+    /**
+     * Loads and positions the final boss arena background.
+     */
     loadArena() {
         let background = new BackgroundObject(
             "./assets/hintergrund/FIEBERTRAUM_Endboss_Reichstag_3840x1080.png",
@@ -84,6 +102,9 @@ class EndbossFight {
         });
     }
 
+    /**
+     * Creates the final boss and adds it to the game world.
+     */
     spawnBoss() {
         this.boss = new Endboss();
         this.boss.world = this.world;
@@ -92,6 +113,9 @@ class EndbossFight {
         this.world.enemies.push(this.boss);
     }
 
+    /**
+     * Creates and positions the final boss health bar.
+     */
     createBossHealthBar() {
         this.bossHealthBar = new UnitFrame(
             "Friedrich",
@@ -105,6 +129,9 @@ class EndbossFight {
         this.bossHealthBar.y = 10;
     }
 
+    /**
+     * Creates collectable eggs at predefined positions in the arena.
+     */
     spawnEggs() {
         this.world.eggs = [];
 
@@ -115,6 +142,9 @@ class EndbossFight {
         });
     }
 
+    /**
+     * Updates the boss fight, phase transitions, attacks and final scene.
+     */
     update() {
         if (!this.active || !this.boss) return;
         if (this.world.gameOver) return;
@@ -147,17 +177,26 @@ class EndbossFight {
         this.updateProjectiles();
     }
 
+    /**
+     * Updates the attack behavior of the currently active boss phase.
+     */
     updateCurrentPhase() {
         if (this.phase === 1) this.updatePhaseOne();
         if (this.phase === 2) this.updatePhaseTwo();
         if (this.phase === 3) this.updatePhaseThree();
     }
 
+    /**
+     * Starts and updates the final scene after the boss is defeated.
+     */
     updateFinalScene() {
         this.finalScene.start();
         this.finalScene.update();
     }
 
+    /**
+     * Checks the boss's remaining health and triggers phase transitions.
+     */
     checkPhase() {
         let percentage = this.boss.energy / this.boss.maxEnergy;
 
@@ -174,6 +213,9 @@ class EndbossFight {
         return false;
     }
 
+    /**
+     * Controls the briefcase attacks during the first phase.
+     */
     updatePhaseOne() {
         if (this.isAttackReady(this.attackInterval)) {
             this.throwBriefcase();
@@ -181,6 +223,9 @@ class EndbossFight {
         }
     }
 
+    /**
+     * Controls the introduction and falling attacks during the second phase.
+     */
     updatePhaseTwo() {
         if (!this.phaseTwoIntroStarted) {
             this.checkPhaseTwoIntro();
@@ -198,6 +243,9 @@ class EndbossFight {
         this.updateFallingAttacks();
     }
 
+    /**
+     * Controls the introduction and enraged movement during the third phase.
+     */
     updatePhaseThree() {
         if (!this.phaseThreeIntroStarted) {
             this.checkPhaseThreeIntro();
@@ -211,6 +259,9 @@ class EndbossFight {
         this.boss.rageMovement();
     }
 
+    /**
+     * Starts the transition to the second phase with dialogue and boss movement.
+     */
     startPhaseTwoTransition() {
         let arenaWidth = this.getArenaWidth();
 
@@ -226,6 +277,9 @@ class EndbossFight {
         );
     }
 
+    /**
+     * Starts the transition to the third phase and moves the boss to the arena's end.
+     */
     startPhaseThreeTransition() {
         let arenaWidth = this.getArenaWidth();
 
@@ -237,6 +291,9 @@ class EndbossFight {
         );
     }
 
+    /**
+     * Triggers the introductory dialogue when the character reaches the trigger position.
+     */
     checkIntro() {
         if (this.world.character.x < this.introTriggerX) return;
 
@@ -252,6 +309,9 @@ class EndbossFight {
         );
     }
 
+    /**
+     * Starts the second phase dialogue when the character approaches the boss.
+     */
     checkPhaseTwoIntro() {
         if (!this.isCharacterNearBoss()) return;
 
@@ -267,6 +327,9 @@ class EndbossFight {
         );
     }
 
+    /**
+     * Starts the third phase dialogue when the character approaches the boss.
+     */
     checkPhaseThreeIntro() {
         if (!this.isCharacterNearBoss()) return;
 
@@ -283,6 +346,9 @@ class EndbossFight {
         );
     }
 
+    /**
+     * Stops the boss's rage behavior and starts the final speech.
+     */
     startFinalSpeech() {
         if (this.finalSpeechStarted) return;
 
@@ -302,6 +368,9 @@ class EndbossFight {
         );
     }
 
+    /**
+     * Plays the throwing animation and creates a briefcase projectile.
+     */
     throwBriefcase() {
         this.boss.throwAnimation(() => {
             if (this.transition.active || this.phase !== 1) return;
@@ -317,6 +386,9 @@ class EndbossFight {
         });
     }
 
+    /**
+     * Updates projectiles, handles collisions and removes inactive projectiles.
+     */
     updateProjectiles() {
         this.projectiles = this.projectiles.filter(projectile => {
 
@@ -333,6 +405,9 @@ class EndbossFight {
         });
     }
 
+    /**
+     * Creates falling attacks around the character within the arena boundaries.
+     */
     spawnFallingAttacks() {
         let character = this.world.character;
         let arenaWidth = this.getArenaWidth();
@@ -352,6 +427,9 @@ class EndbossFight {
         });
     }
 
+    /**
+     * Updates falling attacks, removes finished attacks and updates the health bar.
+     */
     updateFallingAttacks() {
         this.fallingAttacks.forEach(attack => {
             attack.update(this.world.character);
@@ -364,29 +442,47 @@ class EndbossFight {
         this.updateCharacterHealthBar();
     }
 
+    /**
+     * Replaces the background music with boss music and rain sounds.
+     */
     changeMusic() {
         soundManager.stop("backgroundMusic");
         soundManager.playLoop("endbossMusic");
         soundManager.playLoop("rain");
     }
 
+    /**
+     * Returns the width of the boss arena.
+     */
     getArenaWidth() {
         return this.world.backgroundObjects[0].width;
     }
 
+    /**
+     * Updates the character's health bar with the current energy value.
+     */
     updateCharacterHealthBar() {
         this.world.statusBar.setEnergy(this.world.character.energy);
     }
 
+    /**
+     * Checks if the character has reached the boss's trigger distance.
+     */
     isCharacterNearBoss() {
         return this.world.character.x >=
             this.boss.x - this.triggerDistance;
     }
 
+    /**
+     * Checks if enough time has passed since the previous attack.
+     */
     isAttackReady(interval) {
         return Date.now() - this.lastAttack >= interval;
     }
 
+    /**
+     * Draws rain, falling attacks, the boss health bar and active scenes.
+     */
     draw(ctx) {
         if (!this.active || !this.rain) return;
 
@@ -399,6 +495,9 @@ class EndbossFight {
         this.finalScene.draw(ctx);
     }
 
+    /**
+     * Updates and draws the final boss health bar.
+     */
     drawBossHealthBar(ctx) {
         if (!this.boss || !this.bossHealthBar) return;
 
@@ -406,6 +505,9 @@ class EndbossFight {
         this.bossHealthBar.draw(ctx);
     }
 
+    /**
+     * Draws all falling attacks relative to the current camera position.
+     */
     drawFallingAttacks(ctx) {
         ctx.save();
 

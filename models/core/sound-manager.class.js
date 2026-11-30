@@ -1,3 +1,6 @@
+/**
+ * Manages all game sounds, music, speech and audio settings.
+ */
 class SoundManager {
 
     masterVolume = 0.7;
@@ -40,6 +43,9 @@ class SoundManager {
         linke2Dead: new Audio("./audio/linke2dead.mp3")
     };
 
+    /**
+     * Initializes the volume settings for all sounds.
+     */
     constructor() {
         Object.values(this.sounds).forEach(sound => {
             sound.volume = this.masterVolume;
@@ -49,6 +55,9 @@ class SoundManager {
         this.sounds.merzPhaseTwo.volume = 1.0;
     }
 
+    /**
+     * Plays a sound from the beginning.
+     */
     play(soundName) {
         let sound = this.sounds[soundName];
 
@@ -58,6 +67,9 @@ class SoundManager {
         sound.play().catch(() => { });
     }
 
+    /**
+     * Plays a sound continuously in a loop.
+     */
     playLoop(soundName) {
         let sound = this.sounds[soundName];
 
@@ -67,6 +79,9 @@ class SoundManager {
         sound.play().catch(() => { });
     }
 
+    /**
+     * Pauses the specified sound.
+     */
     pause(soundName) {
         let sound = this.sounds[soundName];
 
@@ -75,6 +90,9 @@ class SoundManager {
         sound.pause();
     }
 
+    /**
+     * Stops the specified sound and resets its playback position.
+     */
     stop(soundName) {
         let sound = this.sounds[soundName];
 
@@ -84,10 +102,17 @@ class SoundManager {
         sound.currentTime = 0;
     }
 
+    /**
+     * Plays speech and executes a callback when playback finishes,
+     * using a fallback timer if playback cannot start.
+     */
     playSpeech(soundName, onFinished, fallbackTime, volume) {
         let sound = this.sounds[soundName];
         let finished = false;
 
+        /**
+         * Ensures the completion callback is executed only once.
+         */
         function finish() {
             if (finished) return;
 
@@ -112,6 +137,9 @@ class SoundManager {
         sound.play().catch(() => setTimeout(finish, fallbackTime));
     }
 
+    /**
+     * Mutes or unmutes all game sounds.
+     */
     setMuted(muted) {
         Object.values(this.sounds).forEach(sound => {
             sound.muted = muted;

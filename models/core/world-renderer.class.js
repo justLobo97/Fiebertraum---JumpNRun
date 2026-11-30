@@ -1,13 +1,22 @@
+/**
+ * Handles the rendering of the game world, HUD and dialogue scenes.
+ */
 class WorldRenderer {
 
     world;
     ctx;
 
+    /**
+     * Initializes the renderer with the game world and canvas context.
+     */
     constructor(world) {
         this.world = world;
         this.ctx = world.ctx;
     }
 
+    /**
+     * Draws the entire game and continuously updates the canvas.
+     */
     draw() {
         this.clearCanvas();
 
@@ -19,6 +28,9 @@ class WorldRenderer {
         requestAnimationFrame(() => this.draw());
     }
 
+    /**
+     * Clears the entire canvas before drawing the next frame.
+     */
     clearCanvas() {
         this.ctx.clearRect(
             0,
@@ -28,6 +40,9 @@ class WorldRenderer {
         );
     }
 
+    /**
+     * Draws all game objects based on the current camera position.
+     */
     drawWorld() {
         this.ctx.save();
         this.ctx.translate(this.world.camera_x, 0);
@@ -42,6 +57,9 @@ class WorldRenderer {
         this.ctx.restore();
     }
 
+    /**
+     * Draws all eggs and schnitzels that have not been collected.
+     */
     drawCollectables() {
         this.drawObjects(
             this.world.eggs.filter(egg => !egg.collected)
@@ -52,17 +70,26 @@ class WorldRenderer {
         );
     }
 
+    /**
+     * Draws the dialogue scenes.
+     */
     drawScenes() {
         this.world.introScene.draw(this.ctx);
         this.world.ikkimelScene.draw(this.ctx);
         this.world.bossScene.draw(this.ctx);
     }
 
+    /**
+     * Draws the character's health bar and egg counter.
+     */
     drawHUD() {
         this.drawObject(this.world.statusBar);
         this.drawEggCounter();
     }
 
+    /**
+     * Displays the current number of collected eggs below the health bar.
+     */
     drawEggCounter() {
         let x = 63;
         let y = 94;
@@ -89,12 +116,18 @@ class WorldRenderer {
         this.ctx.restore();
     }
 
+    /**
+     * Draws each object in the given array.
+     */
     drawObjects(objects) {
         objects.forEach(object => {
             this.drawObject(object);
         });
     }
 
+    /**
+     * Draws an object with its correct direction and visual effects.
+     */
     drawObject(object) {
         this.ctx.save();
 
@@ -116,6 +149,9 @@ class WorldRenderer {
         this.ctx.restore();
     }
 
+    /**
+     * Flips the object's image horizontally.
+     */
     flipImage(object) {
         this.ctx.translate(object.width, 0);
         this.ctx.scale(-1, 1);
@@ -123,6 +159,9 @@ class WorldRenderer {
         object.x = -object.x;
     }
 
+    /**
+     * Restores the object's original horizontal position after flipping.
+     */
     flipImageBack(object) {
         object.x = -object.x;
     }

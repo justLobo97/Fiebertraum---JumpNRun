@@ -1,3 +1,6 @@
+/**
+ * Base class for all drawable game objects.
+ */
 class DrawableObject {
 
     x = 50;
@@ -16,11 +19,17 @@ class DrawableObject {
         right: 0
     };
 
+    /**
+     * Loads an image for the game object.
+     */
     loadImage(path) {
         this.img = new Image();
         this.img.src = path;
     }
 
+    /**
+     * Loads multiple images and stores them in the image cache.
+     */
     loadImages(paths) {
         paths.forEach(path => {
             let img = new Image();
@@ -29,6 +38,9 @@ class DrawableObject {
         });
     }
 
+    /**
+     * Draws the game object on the canvas.
+     */
     draw(ctx) {
         if (!this.img || !this.img.complete) return;
         if (this.img.naturalWidth === 0) return;

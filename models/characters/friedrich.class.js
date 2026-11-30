@@ -1,3 +1,6 @@
+/**
+ * Represents Friedrich and controls his idle animation and escape movement.
+ */
 class Friedrich extends MovableObject {
 
     height = 200;
@@ -23,6 +26,9 @@ class Friedrich extends MovableObject {
         "./assets/merz/idle/idle_03.png"
     ];
 
+    /**
+     * Initializes Friedrich and loads his animation images.
+     */
     constructor() {
         super();
 
@@ -32,12 +38,18 @@ class Friedrich extends MovableObject {
         this.animate();
     }
 
+    /**
+     * Continuously plays the idle animation.
+     */
     animate() {
         setInterval(() => {
             this.playAnimation(this.IMAGES_IDLE);
         }, 200);
     }
 
+    /**
+     * Moves Friedrich to the right until he leaves the visible screen.
+     */
     escapeRight() {
         if (this.isEscaping) return;
 

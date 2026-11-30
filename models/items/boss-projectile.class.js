@@ -1,3 +1,6 @@
+/**
+ * Represents a projectile thrown by the final boss.
+ */
 class BossProjectile extends MovableObject {
 
     width = 100;
@@ -11,6 +14,9 @@ class BossProjectile extends MovableObject {
         right: 5
     };
 
+    /**
+     * Initializes the projectile, loads its image and adjusts its proportions.
+     */
     constructor(x, y) {
         super();
 
@@ -25,6 +31,9 @@ class BossProjectile extends MovableObject {
         this.y = y;
     }
 
+    /**
+     * Updates the projectile by moving it to the left.
+     */
     update() {
         this.moveLeft();
     }

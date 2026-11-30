@@ -1,3 +1,7 @@
+/**
+ * Represents the Ikkimel boss and handles patrol movement,
+ * damage reactions and the health bar.
+ */
 class Ikkimel extends Enemy {
 
     height = 150;
@@ -59,6 +63,9 @@ class Ikkimel extends Enemy {
         right: 30
     };
 
+    /**
+     * Initializes Ikkimel, loads animation images and starts the patrol.
+     */
     constructor() {
         super();
 
@@ -75,6 +82,9 @@ class Ikkimel extends Enemy {
         this.animateEnemy();
     }
 
+    /**
+     * Sets the patrol distance and starts the patrol movement.
+     */
     startIkkimelPatrol() {
         this.startX = this.x;
         this.patrolDistance = 180;
@@ -83,6 +93,9 @@ class Ikkimel extends Enemy {
         this.startPatrolInterval();
     }
 
+    /**
+     * Reduces energy and briefly displays the hurt image after an egg hit.
+     */
     takeEggHit() {
         if (this.isDead()) return;
 
@@ -98,6 +111,9 @@ class Ikkimel extends Enemy {
         }, 50);
     }
 
+    /**
+     * Updates and draws Ikkimel's health bar.
+     */
     drawHealthBar(ctx) {
         if (this.isDead()) return;
 
@@ -108,6 +124,9 @@ class Ikkimel extends Enemy {
         this.healthBar.draw(ctx);
     }
 
+    /**
+     * Checks if the idle animation should play, including during dialogue.
+     */
     shouldPlayIdle() {
         return super.shouldPlayIdle() ||
             this.world?.ikkimelScene?.active;

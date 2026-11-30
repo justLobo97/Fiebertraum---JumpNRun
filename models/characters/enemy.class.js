@@ -1,3 +1,6 @@
+/**
+ * Base class for enemies that handles animations and patrol behavior.
+ */
 class Enemy extends MovableObject {
 
     startX;
@@ -10,6 +13,9 @@ class Enemy extends MovableObject {
     isEnraged = false;
 
 
+    /**
+     * Plays the appropriate animation based on the enemy's state.
+     */
     animateEnemy() {
         let animation = setInterval(() => {
 
@@ -36,6 +42,9 @@ class Enemy extends MovableObject {
         }, 200);
     }
 
+    /**
+     * Initializes the patrol settings and starts the patrol.
+     */
     startPatrol(faceLeft = false) {
         this.startX = this.x;
         this.speed = this.patrolSpeed ?? (0.3 + Math.random() * 0.4);
@@ -46,6 +55,9 @@ class Enemy extends MovableObject {
         this.startPatrolInterval();
     }
 
+    /**
+     * Updates the patrol movement while no blocking scene is active.
+     */
     startPatrolInterval() {
         let patrolInterval = setInterval(() => {
 
@@ -62,6 +74,9 @@ class Enemy extends MovableObject {
         }, 1000 / 60);
     }
 
+    /**
+     * Controls patrol movement and triggers patrol pauses.
+     */
     patrol() {
         if (this.isDead() || this.isPausing) return;
 
@@ -72,6 +87,10 @@ class Enemy extends MovableObject {
 
         this.moveAlongPatrol();
     }
+
+    /**
+     * Moves the enemy between its patrol boundaries.
+     */
     moveAlongPatrol() {
         if (this.x >= this.startX + this.patrolDistance) {
             this.otherDirection = true;
@@ -88,6 +107,9 @@ class Enemy extends MovableObject {
         }
     }
 
+    /**
+     * Pauses the patrol for a random amount of time.
+     */
     pausePatrol() {
         this.isPausing = true;
 
@@ -97,6 +119,9 @@ class Enemy extends MovableObject {
         }, 1000 + Math.random() * 2000);
     }
 
+    /**
+     * Checks if the enemy should play its idle animation.
+     */
     shouldPlayIdle() {
         return !this.world?.introScene?.finished || this.isPausing;
     }

@@ -1,3 +1,6 @@
+/**
+ * Creates and manages animated rain and splash effects.
+ */
 class Rain {
 
     canvas;
@@ -12,16 +15,25 @@ class Rain {
     minGroundY = 380;
     maxGroundY = 530;
 
+    /**
+     * Initializes the rain effect and creates the initial raindrops.
+     */
     constructor(canvas) {
         this.canvas = canvas;
         this.createDrops();
     }
 
+    /**
+     * Updates the movement of raindrops and splash particles.
+     */
     update() {
         this.updateDrops();
         this.updateSplashes();
     }
 
+    /**
+     * Creates raindrops with random positions, lengths and speeds.
+     */
     createDrops() {
         for (let i = 0; i < this.dropCount; i++) {
             let groundY = this.getRandomGroundY();
@@ -36,6 +48,9 @@ class Rain {
         }
     }
 
+    /**
+     * Moves raindrops and creates splashes when they reach the ground.
+     */
     updateDrops() {
         this.drops.forEach(drop => {
             drop.y += drop.speed;
@@ -50,12 +65,18 @@ class Rain {
         });
     }
 
+    /**
+     * Resets a raindrop to a random position above the canvas.
+     */
     resetDrop(drop) {
         drop.y = -30;
         drop.x = Math.random() * (this.canvas.width + 100);
         drop.groundY = this.getRandomGroundY();
     }
 
+    /**
+     * Creates splash particles at the raindrop's impact position.
+     */
     createSplash(x, y) {
         for (let i = 0; i < this.splashCount; i++) {
             this.splashes.push({
@@ -69,6 +90,9 @@ class Rain {
         }
     }
 
+    /**
+     * Updates splash movement and removes expired particles.
+     */
     updateSplashes() {
         this.splashes.forEach(splash => {
             splash.x += splash.speedX;
@@ -83,11 +107,17 @@ class Rain {
         );
     }
 
+    /**
+     * Generates a random ground position within the defined range.
+     */
     getRandomGroundY() {
         return this.minGroundY + Math.random() *
             (this.maxGroundY - this.minGroundY);
     }
 
+    /**
+     * Draws all raindrops and splash particles on the canvas.
+     */
     draw(ctx) {
         ctx.save();
 
@@ -97,6 +127,9 @@ class Rain {
         ctx.restore();
     }
 
+    /**
+     * Draws raindrops as slightly angled transparent lines.
+     */
     drawDrops(ctx) {
         ctx.strokeStyle = "rgba(180, 200, 220, 0.4)";
         ctx.lineWidth = 1.2;
@@ -110,6 +143,9 @@ class Rain {
         ctx.stroke();
     }
 
+    /**
+     * Draws splash particles with decreasing opacity over their lifetime.
+     */
     drawSplashes(ctx) {
         this.splashes.forEach(splash => {
             ctx.fillStyle = `rgba(180, 200, 220, ${splash.life * 0.6})`;

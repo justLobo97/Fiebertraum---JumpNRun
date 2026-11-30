@@ -1,3 +1,6 @@
+/**
+ * Manages the appearance and rendering of dialogue boxes.
+ */
 class DialogueBox {
 
     name;
@@ -7,10 +10,16 @@ class DialogueBox {
     bottomMargin = 20;
     lineHeight = 28;
 
+    /**
+     * Initializes the dialogue box with the speaker's name.
+     */
     constructor(name) {
         this.name = name;
     }
 
+    /**
+     * Positions and draws the dialogue box, speaker name and dialogue text.
+     */
     draw(ctx, dialogue) {
         ctx.save();
 
@@ -24,6 +33,9 @@ class DialogueBox {
         ctx.restore();
     }
 
+    /**
+     * Draws the dialogue box background, shadow, border and accent bar.
+     */
     drawBackground(ctx, x, y) {
         ctx.fillStyle = "#080808";
         ctx.fillRect(x + 8, y + 8, this.width, this.height);
@@ -39,6 +51,9 @@ class DialogueBox {
         ctx.fillRect(x, y, this.width, 5);
     }
 
+    /**
+     * Draws the speaker's name inside a slightly rotated name label.
+     */
     drawName(ctx, x, y) {
         ctx.save();
 
@@ -64,6 +79,9 @@ class DialogueBox {
         ctx.restore();
     }
 
+    /**
+     * Draws and centers multiple dialogue lines inside the dialogue box.
+     */
     drawText(ctx, dialogue, x, y) {
         ctx.fillStyle = "#f5f1e8";
         ctx.font = "25px Bangers";

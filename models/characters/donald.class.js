@@ -1,3 +1,6 @@
+/**
+ * Represents Trump and controls his movement and animations.
+ */
 class Trump extends MovableObject {
 
     width = 200;
@@ -19,6 +22,9 @@ class Trump extends MovableObject {
         "./assets/trump/idle/idle_00.png"
     ];
 
+    /**
+     * Initializes Trump and loads his animation images.
+     */
     constructor(x) {
         super();
 
@@ -31,6 +37,9 @@ class Trump extends MovableObject {
         this.animate();
     }
 
+    /**
+     * Plays the walking or idle animation.
+     */
     animate() {
         setInterval(() => {
             if (this.isWalking) {
@@ -41,6 +50,9 @@ class Trump extends MovableObject {
         }, 80);
     }
 
+    /**
+     * Moves Trump to the left until he reaches the target position.
+     */
     walkTo(targetX) {
         if (this.x - this.speed <= targetX) {
             this.x = targetX;

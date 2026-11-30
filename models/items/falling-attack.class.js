@@ -1,3 +1,6 @@
+/**
+ * Manages a falling boss attack with warning indicators, damage and particle effects.
+ */
 class FallingAttack {
 
     x;
@@ -20,6 +23,9 @@ class FallingAttack {
     fallSoundPlayed = false;
     finished = false;
 
+    /**
+     * Initializes the falling attack and loads its image.
+     */
     constructor(x) {
         this.x = x;
 
@@ -27,6 +33,9 @@ class FallingAttack {
         this.img.src = "./assets/merz/attacks/blackrock.png";
     }
 
+    /**
+     * Updates the attack movement, impact detection and particle effects.
+     */
     update(character) {
         if (this.finished) return;
 
@@ -42,6 +51,9 @@ class FallingAttack {
         this.checkImpact(character);
     }
 
+    /**
+     * Checks if the attack hits the character or reaches the ground.
+     */
     checkImpact(character) {
         if (this.isColliding(character)) {
             character.hit(this.damage);
@@ -55,6 +67,9 @@ class FallingAttack {
         }
     }
 
+    /**
+     * Checks for a collision between the falling object and the character.
+     */
     isColliding(character) {
         return (
             this.x < character.x + character.width &&
@@ -64,6 +79,9 @@ class FallingAttack {
         );
     }
 
+    /**
+     * Triggers the impact, plays the explosion sound and creates particles.
+     */
     impact() {
         this.hasImpacted = true;
         soundManager.play("explosion");
@@ -80,6 +98,9 @@ class FallingAttack {
         }
     }
 
+    /**
+     * Updates particle movement and finishes the attack when all particles expire.
+     */
     updateParticles() {
         this.particles.forEach(particle => {
             particle.x += particle.vx;
@@ -97,6 +118,9 @@ class FallingAttack {
         }
     }
 
+    /**
+     * Plays the falling sound once per attack.
+     */
     playFallSound() {
         if (this.fallSoundPlayed) return;
 
@@ -104,10 +128,16 @@ class FallingAttack {
         this.fallSoundPlayed = true;
     }
 
+    /**
+     * Checks if the attack is still in its warning phase.
+     */
     isWarning() {
         return Date.now() - this.createdAt < this.warningDuration;
     }
 
+    /**
+     * Draws the warning indicator, falling object or impact particles.
+     */
     draw(ctx) {
         ctx.save();
 
@@ -124,6 +154,9 @@ class FallingAttack {
         ctx.restore();
     }
 
+    /**
+     * Draws a red warning indicator at the expected impact position.
+     */
     drawWarning(ctx) {
         ctx.fillStyle = "rgba(255, 0, 0, 0.4)";
         ctx.strokeStyle = "red";
@@ -145,6 +178,9 @@ class FallingAttack {
         ctx.stroke();
     }
 
+    /**
+     * Draws the falling object with a glowing shadow effect.
+     */
     drawObject(ctx) {
         if (this.img.complete && this.img.naturalWidth > 0) {
 
@@ -165,6 +201,9 @@ class FallingAttack {
         }
     }
 
+    /**
+     * Draws rotating impact particles with decreasing opacity.
+     */
     drawParticles(ctx) {
         this.particles.forEach(particle => {
             ctx.save();

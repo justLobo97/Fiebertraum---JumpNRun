@@ -12,6 +12,9 @@ const keyMapping = {
     KeyD: "D"
 };
 
+/**
+ * Initializes the canvas and creates the game world.
+ */
 function init() {
     canvas = document.getElementById("canvas");
     world = new World(canvas, keyboard);
@@ -20,6 +23,9 @@ function init() {
 window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
 
+/**
+ * Handles keyboard input and triggers egg throwing without repeated key presses.
+ */
 function handleKeyDown(event) {
     let key = keyMapping[event.code];
 
@@ -34,6 +40,9 @@ function handleKeyDown(event) {
     }
 }
 
+/**
+ * Resets the corresponding keyboard state when a key is released.
+ */
 function handleKeyUp(event) {
     let key = keyMapping[event.code];
 

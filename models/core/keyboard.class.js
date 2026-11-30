@@ -1,3 +1,6 @@
+/**
+ * Stores the current state of the game control keys.
+ */
 class Keyboard {
     LEFT = false;
     RIGHT = false;

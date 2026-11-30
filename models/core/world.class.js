@@ -1,3 +1,6 @@
+/**
+ * Manages the game world, game logic, level transitions and game states.
+ */
 class World {
 
     canvas;
@@ -49,6 +52,9 @@ class World {
         new CollectableSchnitzel(2000, 425)
     ];
 
+    /**
+     * Initializes the game world and starts rendering and game updates.
+     */
     constructor(canvas, keyboard) {
         this.canvas = canvas;
         this.ctx = canvas.getContext("2d");
@@ -66,6 +72,9 @@ class World {
         this.run();
     }
 
+    /**
+     * Connects the character and enemies to the game world.
+     */
     setWorld() {
         this.character.world = this;
 
@@ -74,6 +83,9 @@ class World {
         });
     }
 
+    /**
+     * Initializes all dialogue scenes and the final boss fight.
+     */
     initScenes() {
         this.introScene = new IntroScene(this);
         this.bossScene = new BossScene(this);
@@ -81,12 +93,18 @@ class World {
         this.endbossFight = new EndbossFight(this);
     }
 
+    /**
+     * Creates collectable eggs at predefined positions.
+     */
     spawnEggs() {
         this.eggPositions.forEach(x => {
             this.eggs.push(new CollectableEgg(x, 430));
         });
     }
 
+    /**
+     * Starts the main game update loop.
+     */
     run() {
         setInterval(() => {
             if (!this.gameOver && !this.character.isDead()) {
@@ -99,6 +117,9 @@ class World {
         }, 1000 / 60);
     }
 
+    /**
+     * Updates collisions, scenes, level transitions and the final boss fight.
+     */
     updateGame() {
         this.updateCollisions();
         this.updateScenes();
@@ -106,6 +127,9 @@ class World {
         this.endbossFight.update();
     }
 
+    /**
+     * Checks all collisions, item collections and egg hits.
+     */
     updateCollisions() {
         this.collisions.checkCollisions();
         this.collisions.checkEggCollection();
@@ -113,6 +137,9 @@ class World {
         this.collisions.checkEggHits();
     }
 
+    /**
+     * Checks dialogue triggers and boss defeat conditions.
+     */
     updateScenes() {
         this.introScene.checkTrigger();
         this.ikkimelScene.checkTrigger();
@@ -120,6 +147,9 @@ class World {
         this.bossScene.checkTrigger();
     }
 
+    /**
+     * Throws an egg if the character is allowed to throw.
+     */
     checkThrowObjects() {
         if (!this.canThrowEgg()) return;
 
@@ -131,6 +161,9 @@ class World {
         soundManager.play("throw");
     }
 
+    /**
+     * Checks if all conditions for throwing an egg are met.
+     */
     canThrowEgg() {
         return (
             this.keyboard.D &&
@@ -142,6 +175,9 @@ class World {
         );
     }
 
+    /**
+     * Creates a throwable egg based on the character's position and direction.
+     */
     createThrowableEgg() {
         let eggX = this.character.x + 75;
 
@@ -159,6 +195,9 @@ class World {
         this.throwableObjects.push(egg);
     }
 
+    /**
+     * Prevents the character from throwing eggs too quickly.
+     */
     startThrowCooldown() {
         this.canThrow = false;
 
@@ -167,6 +206,9 @@ class World {
         }, this.throwCooldown);
     }
 
+    /**
+     * Removes a thrown egg from the game world.
+     */
     removeEgg(egg) {
         let index = this.throwableObjects.indexOf(egg);
 
@@ -175,6 +217,9 @@ class World {
         }
     }
 
+    /**
+     * Loads all background images for the first level.
+     */
     loadBackgrounds() {
         let paths = [
             "./assets/hintergrund/01_Kottbusser_Tor.png",
@@ -195,6 +240,9 @@ class World {
         });
     }
 
+    /**
+     * Places background images next to each other and calculates the level width.
+     */
     positionBackgrounds() {
         let x = 0;
 
@@ -206,6 +254,9 @@ class World {
         this.level_end_x = x;
     }
 
+    /**
+     * Starts the final boss fight when the character reaches the end of the level.
+     */
     checkLevelTransition() {
         if (
             this.currentLevel === 1 &&
@@ -218,6 +269,9 @@ class World {
         }
     }
 
+    /**
+     * Detects the character's death and triggers the game over screen after a delay.
+     */
     checkGameOver() {
         if (!this.character.isDead() || this.gameOver) return;
 
@@ -228,6 +282,9 @@ class World {
         }, this.gameOverDelay);
     }
 
+    /**
+     * Displays the game over screen, plays music and hides the game controls.
+     */
     showGameOver() {
         this.stopGameSounds();
 
@@ -243,6 +300,9 @@ class World {
             .classList.add("hidden");
     }
 
+    /**
+     * Checks and plays death sounds for the character and enemies.
+     */
     checkDeathSounds() {
         this.enemies.forEach(enemy => {
             enemy.playDeathSound();
@@ -251,6 +311,9 @@ class World {
         this.character.playDeathSound();
     }
 
+    /**
+     * Stops background music, boss music and ambient movement sounds.
+     */
     stopGameSounds() {
         soundManager.stop("backgroundMusic");
         soundManager.stop("ikkimelBoss");

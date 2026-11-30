@@ -1,3 +1,7 @@
+/**
+ * Represents the final boss and controls his animations,
+ * attacks, movement and rage mode.
+ */
 class Endboss extends MovableObject {
 
     height = 200;
@@ -57,6 +61,9 @@ class Endboss extends MovableObject {
         "./assets/merz/ko/ko_05.png"
     ];
 
+    /**
+     * Initializes the final boss and loads all animation images.
+     */
     constructor() {
         super();
 
@@ -70,6 +77,9 @@ class Endboss extends MovableObject {
         this.animate();
     }
 
+    /**
+     * Plays the appropriate animation based on the boss's state.
+     */
     animate() {
         const animationInterval = setInterval(() => {
 
@@ -96,6 +106,9 @@ class Endboss extends MovableObject {
         }, 120);
     }
 
+    /**
+     * Plays the death animation and marks it as finished.
+     */
     playDeathAnimation(animationInterval) {
         if (this.deathAnimationIndex < this.IMAGES_DEAD.length) {
             this.img = this.imageCache[
@@ -109,6 +122,9 @@ class Endboss extends MovableObject {
         }
     }
 
+    /**
+     * Plays the throwing animation and triggers the throw.
+     */
     throwAnimation(onThrow) {
         if (this.isThrowing || this.isDead()) return;
 
@@ -145,6 +161,9 @@ class Endboss extends MovableObject {
         }, 150);
     }
 
+    /**
+     * Moves the boss towards the target position.
+     */
     walkTo(targetX) {
         this.isWalking = true;
 
@@ -166,12 +185,18 @@ class Endboss extends MovableObject {
         return false;
     }
 
+    /**
+     * Moves the boss to the left during rage mode.
+     */
     rageMovement() {
         if (!this.isEnraged || this.isDead()) return;
 
         this.x = Math.max(0, this.x - this.rageSpeed);
     }
 
+    /**
+     * Reduces energy and displays the hurt animation after an egg hit.
+     */
     takeEggHit() {
         super.takeEggHit();
 
@@ -179,6 +204,9 @@ class Endboss extends MovableObject {
         this.img = this.imageCache[this.IMAGES_HURT[0]];
     }
 
+    /**
+     * Starts the death state and disables movement and egg damage.
+     */
     startDeath() {
         this.deathStarted = true;
         this.isWalking = false;
@@ -186,20 +214,32 @@ class Endboss extends MovableObject {
         this.eggDamageable = false;
     }
 
+    /**
+     * Activates rage mode and starts walking to the left.
+     */
     startRage() {
         this.isEnraged = true;
         this.isWalking = true;
         this.otherDirection = true;
     }
 
+    /**
+     * Checks if the boss is currently in the hurt state.
+     */
     isHurt() {
         return Date.now() < this.hurtUntil;
     }
 
+    /**
+     * Checks if the boss has no energy left and the death state has started.
+     */
     isDead() {
         return this.energy <= 0 && this.deathStarted;
     }
 
+    /**
+     * Draws the boss with a red glow during rage mode.
+     */
     draw(ctx) {
         ctx.save();
 

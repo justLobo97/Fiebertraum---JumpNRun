@@ -1,3 +1,7 @@
+/**
+ * Represents the playable character and controls movement,
+ * animations, sounds and camera behavior.
+ */
 class Character extends MovableObject {
 
     speed = 10;
@@ -44,6 +48,9 @@ class Character extends MovableObject {
 
     // INITIALIZATION
 
+    /**
+     * Initializes the character and loads all animation images.
+     */
     constructor() {
         super();
         this.loadImage(this.IMAGE_IDLE);
@@ -59,11 +66,17 @@ class Character extends MovableObject {
 
     // ANIMATIONS
 
+    /**
+     * Starts the movement and character animations.
+     */
     animate() {
         this.animateMovement();
         this.animateCharacter();
     }
 
+    /**
+     * Plays the appropriate animation based on the character's state.
+     */
     animateCharacter() {
         setInterval(() => {
             if (!this.world) return;
@@ -83,6 +96,9 @@ class Character extends MovableObject {
         }, 100);
     }
 
+    /**
+     * Updates movement, sounds and camera position.
+     */
     animateMovement() {
         setInterval(() => {
             if (!this.world) return;
@@ -98,6 +114,9 @@ class Character extends MovableObject {
         }, 1000 / 60);
     }
 
+    /**
+     * Handles character movement based on keyboard input.
+     */
     handleMovement() {
         if (this.world.keyboard.RIGHT && this.x < this.world.level_end_x - this.width) {
             this.moveRight();
@@ -112,11 +131,17 @@ class Character extends MovableObject {
         }
     }
 
+    /**
+     * Makes the character jump and plays the jump sound.
+     */
     jump() {
         this.speedY = 18;
         soundManager.play("jump");
     }
 
+    /**
+     * Updates the camera position while keeping it within the level boundaries.
+     */
     updateCamera() {
         let screenX = this.x + this.world.camera_x;
 
@@ -143,6 +168,9 @@ class Character extends MovableObject {
 
     // SOUNDS
 
+    /**
+     * Detects when the character lands and plays the landing sound.
+     */
     checkLanding() {
         if (this.isDead()) return;
 
@@ -154,6 +182,9 @@ class Character extends MovableObject {
         }
     }
 
+    /**
+     * Plays or stops the running sound based on movement.
+     */
     checkRunningSound() {
         if (this.isWalking() && !this.isAboveGround()) {
             soundManager.playLoop("running");
@@ -165,6 +196,9 @@ class Character extends MovableObject {
 
     // STATE CHECKS
 
+    /**
+     * Checks if the character is allowed to move.
+     */
     canMove() {
         return !!this.world &&
             !this.isDead() &&
@@ -172,15 +206,24 @@ class Character extends MovableObject {
             !this.isDialogueActive();
     }
 
+    /**
+     * Checks if the character is allowed to move and a movement key is pressed.
+     */
     isWalking() {
         return this.canMove() &&
             (this.world.keyboard.RIGHT || this.world.keyboard.LEFT);
     }
 
+    /**
+     * Checks if gravity should be paused during an endboss dialogue.
+     */
     isGravityPaused() {
         return this.isEndbossDialogueActive();
     }
 
+    /**
+     * Checks if any dialogue scene is currently active.
+     */
     isDialogueActive() {
         return this.world.introScene?.active ||
             this.world.bossScene?.active ||
@@ -188,6 +231,9 @@ class Character extends MovableObject {
             this.isEndbossDialogueActive();
     }
 
+    /**
+     * Checks if an endboss dialogue or final scene is active.
+     */
     isEndbossDialogueActive() {
         let fight = this.world?.endbossFight;
 

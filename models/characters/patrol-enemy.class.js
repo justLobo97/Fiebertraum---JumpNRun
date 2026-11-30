@@ -1,6 +1,12 @@
+/**
+ * Represents a patrol enemy with configurable animations and death sound.
+ */
 class PatrolEnemy extends Enemy {
     offset = { top: 10, bottom: 5, left: 20, right: 20 };
 
+    /**
+     * Initializes the enemy, loads animation images and starts the patrol.
+     */
     constructor(folder, x, deathSoundName) {
         super();
         this.x = x;
@@ -19,6 +25,9 @@ class PatrolEnemy extends Enemy {
         this.animateEnemy();
     }
 
+    /**
+     * Generates an array of image paths for an animation.
+     */
     createImagePaths(folder, animation, count) {
         let paths = [];
         for (let i = 0; i < count; i++) {
