@@ -123,6 +123,9 @@ class FinalScene extends Scene {
 
         document.getElementById("touch-controls")
             .classList.add("hidden");
+
+        document.getElementById("ingame-sound-button")
+            .classList.add("hidden");
     }
 
     draw(ctx) {

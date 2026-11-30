@@ -25,6 +25,9 @@
     border: 3px solid var(--color-red);
     border-radius: 6px;
 
+    opacity: 0.7;
+
+
     color: var(--color-cream);
     font-size: 30px;
     font-weight: bold;

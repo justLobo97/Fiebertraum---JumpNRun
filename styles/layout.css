@@ -88,6 +88,35 @@
     display: block;
 }
 
+#ingame-sound-button {
+    position: absolute;
+    top: 4%;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: clamp(32px, 5vw, 48px);
+    height: clamp(32px, 5vw, 48px);
+
+    background: rgba(23, 23, 23, 0.7);
+    border: 2px solid var(--color-red);
+    border-radius: 6px;
+
+    color: var(--color-cream);
+    font-size: clamp(18px, 3vw, 26px);
+
+    cursor: pointer;
+    z-index: 9;
+}
+
+#ingame-sound-button:hover,
+#ingame-sound-button:focus,
+#ingame-sound-button:active,
+#ingame-sound-button:focus-visible {
+    border-color: var(--color-red);
+    outline: none;
+    box-shadow: none;
+}
+
 .game-footer {
     width: 960px;
     margin-top: 30px;

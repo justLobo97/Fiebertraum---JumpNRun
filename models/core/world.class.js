@@ -238,6 +238,9 @@ class World {
 
         document.getElementById("touch-controls")
             ?.classList.add("hidden");
+
+        document.getElementById("ingame-sound-button")
+            .classList.add("hidden");
     }
 
     checkDeathSounds() {

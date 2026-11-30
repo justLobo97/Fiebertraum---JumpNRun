@@ -64,17 +64,27 @@ class WorldRenderer {
     }
 
     drawEggCounter() {
-        let x = this.world.canvas.width / 2 - 55;
-        let y = 62;
+        let x = 63;
+        let y = 94;
 
         this.ctx.save();
 
-        this.ctx.font = "30px Arial";
-        this.ctx.fillText("🥚", x + 12, y);
+        this.ctx.shadowColor = "black";
+        this.ctx.shadowBlur = 5;
+
+        this.ctx.strokeStyle = "black";
+        this.ctx.lineWidth = 3;
+        this.ctx.lineJoin = "round";
+
+        this.ctx.font = "24px Arial";
+        this.ctx.strokeText("🥚", x, y);
+        this.ctx.fillText("🥚", x, y);
 
         this.ctx.fillStyle = "white";
-        this.ctx.font = "bold 28px monospace";
-        this.ctx.fillText("× " + this.world.eggCount, x + 55, y);
+        this.ctx.font = "bold 22px monospace";
+
+        this.ctx.strokeText("× " + this.world.eggCount, x + 32, y);
+        this.ctx.fillText("× " + this.world.eggCount, x + 32, y);
 
         this.ctx.restore();
     }

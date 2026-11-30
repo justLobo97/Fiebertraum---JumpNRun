@@ -52,7 +52,7 @@ class SoundManager {
     play(soundName) {
         let sound = this.sounds[soundName];
 
-        if (!sound || !soundEnabled) return;
+        if (!sound) return;
 
         sound.currentTime = 0;
         sound.play().catch(() => { });
@@ -61,7 +61,7 @@ class SoundManager {
     playLoop(soundName) {
         let sound = this.sounds[soundName];
 
-        if (!sound || !soundEnabled || !sound.paused) return;
+        if (!sound || !sound.paused) return;
 
         sound.loop = true;
         sound.play().catch(() => { });
@@ -95,7 +95,7 @@ class SoundManager {
             onFinished();
         }
 
-        if (!soundEnabled || !sound) {
+        if (!sound) {
             setTimeout(finish, fallbackTime);
             return;
         }
@@ -110,5 +110,11 @@ class SoundManager {
         sound.onerror = finish;
 
         sound.play().catch(() => setTimeout(finish, fallbackTime));
+    }
+
+    setMuted(muted) {
+        Object.values(this.sounds).forEach(sound => {
+            sound.muted = muted;
+        });
     }
 }

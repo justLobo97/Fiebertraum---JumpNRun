@@ -10,10 +10,10 @@ function startGame() {
 
     init();
     initTouchControls();
+    document.getElementById("ingame-sound-button")
+        .classList.remove("hidden");
 
-    if (window.matchMedia("(max-width: 1366px) and (hover: none) and (pointer: coarse)").matches) {
-        document.getElementById("touch-controls").classList.remove("hidden");
-    }
+    document.getElementById("touch-controls").classList.remove("hidden");
 
     soundManager.playLoop("backgroundMusic");
 }
@@ -37,6 +37,16 @@ function backToMenu() {
 function toggleSound() {
     soundEnabled = !soundEnabled;
 
+    soundManager.setMuted(!soundEnabled);
+
     document.getElementById("sound-button").innerText =
         soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+
+    document.getElementById("ingame-sound-button").innerText =
+        soundEnabled ? "🔊" : "🔇";
+}
+
+function toggleTouchControls(visible) {
+    document.getElementById("touch-controls")
+        .classList.toggle("hidden", !visible);
 }

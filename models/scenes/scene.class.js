@@ -18,11 +18,13 @@ class Scene {
     start() {
         this.started = true;
         this.active = true;
+        toggleTouchControls(false);
     }
 
     end() {
         this.active = false;
         this.finished = true;
+        toggleTouchControls(true);
     }
 
     draw(ctx) {

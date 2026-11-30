@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
     <title>FIEBERTRAUM</title>
 
 
@@ -82,6 +83,11 @@
         <div class="canvas-wrapper">
 
             <canvas id="canvas" width="960" height="540"></canvas>
+
+            <button id="ingame-sound-button" class="hidden" onclick="toggleSound()" aria-label="Sound umschalten">
+                🔊
+            </button>
+
             <div id="touch-controls" class="hidden">
 
                 <div class="touch-movement">
